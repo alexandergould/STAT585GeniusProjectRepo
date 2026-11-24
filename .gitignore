@@ -7,3 +7,10 @@ initialfiles.Rdata
 .DS_Store
 .Rproj.user/
 .Rhistory
+/local_work/
+.RData
+.Rhistory
+.Ruserdata
+.Rproj.user/
+/STAT585GeniusProjectRepo.Rproj
+gitignore
