@@ -1,0 +1,500 @@
+---
+title: "Recitation 5 -- ERGM statnet and Cross-Sectional Network Models"
+author: "Alex Gould"
+date: "2026-11-17"
+output: pdf_document
+---
+
+```{r, echo=TRUE}
+library(ergm)
+packageVersion("ergm")
+search.ergmTerms(keyword='curved')
+?ergmTerm
+?network
+```
+
+```{r, echo=TRUE}
+data(package='ergm')
+set.seed(123) # The plot.network function uses random values
+data(florentine) # loads flomarriage and flobusiness data
+flomarriage # Equivalent to print.network(flomarriage): Examine properties
+par(mfrow=c(1,2)) # Set up a 2-column (and 1-row) plot area
+plot(flomarriage, 
+     main="Florentine Marriage", 
+     cex.main=0.8, 
+     label = network.vertex.names(flomarriage)) # Equivalent to plot.network(...)
+wealth <- flomarriage %v% 'wealth' # %v% references vertex attributes
+wealth
+
+plot(flomarriage, 
+     vertex.cex=wealth/25, # Make vertex size proportional to wealth attribute
+     main="Florentine marriage by wealth", cex.main=0.8) 
+```
+Deleting the labels and making the node proportional to wealth attribute made this visualization a lot more intuitive. 
+
+
+```{r, echo=TRUE}
+par(mfrow=c(1,1)) 
+## ERGM Models
+summary(flomarriage ~ edges) # Calculate the edges statistic for this network
+flomodel.01 <- ergm(flomarriage ~ edges) # Estimate the model 
+summary(flomodel.01) # Look at the fitted model object
+coef_edges<-as.numeric(coef(flomodel.01))
+
+exp(coef_edges)/(1+exp(coef_edges))
+plogis(coef_edges) #Equivalent to above expression
+```
+There seems to be a significant negative associational relationship between the flomarriage variable and the edges variable 
+
+```{r, echo=TRUE}
+set.seed(321)
+summary(flomarriage~edges+triangle) # Look at the g(y) statistics for this model
+flomodel.02 <- ergm(flomarriage~edges+triangle) # Estimate the theta coefficients
+summary(flomodel.02)
+plogis(coef(flomodel.02)[[1]] + (0:2) * coef(flomodel.02)[[2]])
+
+class(flomodel.02)
+names(flomodel.02) # the ERGM object contains lots of components.
+mcmc.diagnostics(flomodel.02)
+
+summary(wealth) # summarize the distribution of wealth
+hist(wealth) #Right Skew 
+
+
+plot(flomarriage, 
+      vertex.cex=wealth/25, 
+      main="Florentine marriage by wealth", 
+      cex.main=0.8) # network plot with vertex size proportional to wealth
+summary(flomarriage~edges+nodecov('wealth')) # observed statistics for the model
+flomodel.03 <- ergm(flomarriage~edges+nodecov('wealth'))
+summary(flomodel.03)
+```
+When the triangle statistic is added to the model, there is a non-significant positive relationship between flomarriage and triangle while the significant negative edges variable association is preserved. The AIC and BIC seemed to shift up, possibly suggesting the addition of triangles to be unnecessary. When we look at the mcmc diagnostics, there seems to be good mixing in the edge variable but not in the triangle variable as there is a peak at around 150000 iterations, and the edge density seems unimodal and approximately normal while the triangle density is right skewed. Also, the wealth variable seems to be right skewed as well. Then, when nodecov.wealth is added, the edges have a stronger negative relationship, the nodecov variable has a significant positive relationship and the AIC and BIC stay pretty low, close to the original model. 
+
+
+```{r, echo=TRUE}
+data(faux.mesa.high) 
+mesa <- faux.mesa.high
+set.seed(1)
+mesa
+par(mfrow=c(1,1)) # Back to 1-panel plots
+plot(mesa, vertex.col='Grade')
+legend('bottomleft',fill=7:12,
+       legend=paste('Grade',7:12),cex=0.75)
+
+fauxmodel.01 <- ergm(mesa ~edges + 
+                       nodefactor('Grade') + nodematch('Grade',diff=T) +
+                       nodefactor('Race') + nodematch('Race',diff=T))
+
+summary(fauxmodel.01)
+table(mesa %v% 'Race') # Frequencies of race
+mixingmatrix(mesa, "Race")
+
+summary(mesa ~edges  + 
+          nodefactor('Grade') + nodematch('Grade',diff=T) +
+          nodefactor('Race') + nodematch('Race',diff=T))
+```
+As mentioned in the lecture, there seems to be a higher incidence of edge connection within different grades and different races. As was shown it is also important to look at the adjacency between different races in the class, as we see in the mixing matrix, there are some sparse categories such as other and Black.  
+
+```{r, echo=TRUE}
+## ERGM Diagnostics
+set.seed(314159)
+summary(flobusiness~edges+degree(1))
+fit <- ergm(flobusiness~edges+degree(1))
+summary(fit)
+mcmc.diagnostics(fit)
+```
+When we fit the ergm model we find that edges have a negative association still when degree is controlled for, but degree remaind very non significant, we also see the AIC and BIC at lows we havent seen in our prior analyses which is encouraging for our model fit. As for our MCMC diagnostics we see pretty good mixing among degree and edges with unimodal density for each with only a slight right skew for degree1. 
+
+Cross-Sectional Network Models Tutorial
+```{r, echo=TRUE}
+#Load packages
+library(ergm)
+library(sna)
+library(car)
+```
+
+```{r 13.1 , echo=TRUE}
+#Setting up the session 
+url1 <- "https://github.com/JeffreyAlanSmith/Integrated_Network_Science/raw/master/data/example_schoolmat.csv"
+
+school_mat <- read.csv(file = url1, row.names = 1) 
+school_mat <- as.matrix(school_mat)
+school_mat[1:5, 1:5] 
+
+url2 <- "https://github.com/JeffreyAlanSmith/Integrated_Network_Science/raw/master/data/example_schooldata.csv"
+
+school_attributes <- read.csv(file = url2) 
+head(school_attributes)
+
+school_attributes$gender_recode <- car::recode(school_attributes$gender, 
+                                          as.factor = F, 
+                                          "0 = 'male'; 1 = 'female'")
+
+attribute_list <- do.call(list, school_attributes) 
+
+school_net <- network(x = school_mat, directed = T, 
+                      vertex.attr = attribute_list) 
+school_net
+```
+Checking out this code chunk, we see first that the url1 dataset with ids has no entries in its matrix, I am not sure if they are meant to represent adjacency or another measure. We then see a table of school attributes such as id, gender, grade, ses. We then print out the network default attributes and there seems to be 32 nodes and 124 edges, providing for a relatively dense network. 
+
+
+```{r 13.2, echo=TRUE}
+#Descriptive Statistics
+plot(school_net)
+
+cols <- car::recode(school_attributes$gender, as.factor = F,
+               "0 = 'blue'; 1 = 'pink'")
+
+plot(school_net, vertex.col = cols) 
+
+plot(school_net, vertex.col = school_attributes$grade) 
+
+outdegree <- degree(school_net, cmode = "outdegree")
+indegree <- degree(school_net, cmode = "indegree")
+
+tapply(indegree, school_attributes$gender_recode, mean) 
+
+tapply(outdegree, school_attributes$gender_recode, mean) 
+```
+In this chunk we see quite a densely connected network through descriptive visualizations, the first one being our first school network with no modifications, then stratifying it by the coded gender, then stratifying it by grade. You see similar communities in each directed visualization. Then we look at the cross tabulations of in and out degrees among males and females and there seems to be a similar relationship regardless of in or out degrees across sex in that males tend to have higher of each. 
+
+
+```{r 13.3, echo=TRUE}
+#CUG Tests
+gden(school_net) 
+cug.test(dat = school_net, FUN = "gden", cmode = "size") 
+grecip(school_net, measure = "dyadic.nonnull")
+cug.test(dat = school_net, FUN = "grecip", 
+         FUN.args = list(measure = "dyadic.nonnull"), cmode = "edges") 
+```
+In this Conditional uniform graph test, it seems like the p value we get for some random variable x being over an observed balue is 1 for the first specification and 0 for the second specification, it seems like we are comparing size of the network (number of edges) and edges respectively. It is interesting that we observe a higher size than expected under the null and a lower edge variable, I wonder if the other arguments we specified would be able to explain this non-intuitive outcome.
+
+```{r 13.4, echo=TRUE}
+#Fitting an ERGM 
+
+#Edges Only
+mod_rand <- ergm(formula = school_net ~ edges) 
+summary(mod_rand)
+
+summary(school_net~edges)
+
+#Edges and Homophily
+mod_homoph1 <- ergm(school_net ~ edges + nodematch("gender_recode") + 
+                      nodematch("grade")) 
+
+summary(mod_homoph1)
+
+#Edges, Homophily, and Node Covariates
+mod_homoph2 <- ergm(school_net ~ edges + nodematch("gender_recode") +
+                      nodematch("grade") + 
+                      nodeifactor("gender_recode") + 
+                      nodeofactor("gender_recode") +
+                      nodeicov("grade") + nodeocov("grade"))
+
+summary(mod_homoph2) 
+
+#Edges, Homophily, Node Covariates, and Reciprocity
+
+set.seed(1012)
+
+mod_homoph_mutual1 <- ergm(school_net ~ edges + 
+                             nodematch("gender_recode") + 
+                             nodematch("grade") + 
+                             nodeifactor("gender_recode") + 
+                             nodeofactor("gender_recode") + 
+                             nodeicov("grade") + nodeocov("grade") +
+                             mutual, 
+                           control = control.ergm(MCMC.burnin = 50000,
+                                                  MCMC.samplesize = 6000)) 
+```
+We see a steady decrease in AIC and BIC when we add more covariates to the model, which is desirable as well as considerations for homophily and reciprocity. In our last model, our BIC is 602 compared to our original model BIC of 754.4.
+
+
+```{r 13.5, echo=TRUE}
+#Checking Model Convergence
+#mcmc.diagnostics(mod_homoph_mutual1, vars.per.page = 4)
+# Will not show MCMC diagnostics, This error outputs: Error in plot.new() : figure margins too large
+
+summary(mod_homoph_mutual1)
+
+mod_homoph_mutual1b <- ergm(school_net ~ edges + 
+                              nodematch("gender_recode") +
+                              nodematch("grade") + 
+                              nodeicov("grade") + nodeocov("grade") +
+                              mutual(by = "gender_recode"),
+                            control = control.ergm(MCMC.burnin = 50000, 
+                                                   MCMC.samplesize = 6000))
+summary(mod_homoph_mutual1b)
+
+mod_homoph_mutual1c <- ergm(school_net ~ edges +
+                              nodematch("gender_recode") + 
+                              nodematch("grade") + 
+                              nodeofactor("gender_recode") + 
+                              nodeicov("grade") + nodeocov("grade") + 
+                              mutual(by = "gender_recode"),
+                            control = control.ergm(MCMC.burnin = 50000, 
+                                                   MCMC.samplesize = 6000))
+
+
+summary(mod_homoph_mutual1c)
+
+```
+We were not able to see the MCMC diagnostics for the model we ran in the previous chunk but one could assume the mixing and the density were desirable since the model fit parameters were desirable. 
+
+
+```{r 13.6, echo=TRUE}
+#Goodness of Fit
+summary(school_net ~ esp(0:10)) 
+
+gof_mod_homoph_mutual1 <- gof(mod_homoph_mutual1, 
+                              GOF = ~ distance + espartners + model,
+                              control = control.gof.ergm(seed = 110)) 
+
+par(mfrow = c(1, 3)) 
+plot(gof_mod_homoph_mutual1)
+gof_mod_homoph_mutual1
+
+mod_homoph_mutual2 <- ergm(school_net ~ edges + 
+                             nodematch("gender_recode") + 
+                             nodematch("grade", diff = T) + 
+                             nodeifactor("gender_recode") + 
+                             nodeofactor("gender_recode") + 
+                             nodeicov("grade") + nodeocov("grade") + 
+                             mutual)
+
+
+summary(mod_homoph_mutual2)
+
+gof_mod_homoph_mutual2 <- gof(mod_homoph_mutual2, 
+                              GOF = ~ distance + espartners + model,
+                              control = control.gof.ergm(seed = 113)) 
+
+par(mfrow = c(1, 3)) 
+plot(gof_mod_homoph_mutual2)
+```
+
+
+```{r 13.7, echo=TRUE, eval=FALSE}
+#Adding GWESP to the Model
+mod_homoph_mutual_gwesp1 <- ergm(school_net ~ edges + 
+                                   nodematch("gender_recode") + 
+                                   nodematch("grade") + 
+                                   nodeifactor("gender_recode") + 
+                                   nodeofactor("gender_recode") + 
+                                   nodeicov("grade") + nodeocov("grade") + 
+                                   mutual + gwesp(decay = 1, fixed = T), 
+                                 control = control.ergm(MCMLE.maxit = 3))
+
+#This error outputs: Error in ergm.MCMLE(init, s, s.obs, control = control, verbose = verbose,  :  Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.
+
+#Will set eval = FALSE as I do not know how to troubleshoot this but can tell that the code is still important to display
+
+
+mcmc.diagnostics(mod_homoph_mutual_gwesp1)
+
+plot(mod_homoph_mutual_gwesp1$newnetwork) 
+
+mod_homoph_mutual_gwesp2 <- ergm(school_net ~ edges + 
+                                   nodematch("gender_recode") +
+                                   nodematch("grade") + 
+                                   nodeifactor("gender_recode") + 
+                                   nodeofactor("gender_recode") + 
+                                   nodeicov("grade") + nodeocov("grade") +
+                                   mutual + gwesp(decay = .5, fixed = T),
+                                 control = control.ergm(MCMC.burnin = 50000, 
+                                                    MCMC.samplesize = 7000, 
+                                                    parallel = 2, 
+                                                    parallel.type = "PSOCK"))
+
+mcmc.diagnostics(mod_homoph_mutual_gwesp2, vars.per.page = 3) v
+
+gof_mod_homoph_mutual_gwesp2 <- gof(mod_homoph_mutual_gwesp2, 
+                                    GOF = ~ distance + espartners + model, 
+                                    control = control.gof.ergm(seed = 108)) 
+
+par(mfrow = c(1, 3))
+plot(gof_mod_homoph_mutual_gwesp2) 
+
+summary(mod_homoph_mutual_gwesp2)
+
+sim_schoolnet <- simulate(mod_homoph_mutual_gwesp2, nsim = 1, seed = 1012,
+                          control = control.simulate.ergm(MCMC.burnin = 100000))
+
+par(mfrow = c(1, 2))
+plot(school_net, vertex.col = "grade", main = "True Network")
+plot(sim_schoolnet, vertex.col = "grade", main = "Simulated Network") 
+```
+
+
+```{r 13.8, echo=TRUE}
+#Simulation
+net <- network.initialize(n = 32, directed = T)
+net %v% "grade" <- get.vertex.attribute(school_net, "grade")
+summary(school_net ~ edges + nodematch("grade")) 
+
+mod_stronghomophily <- ergm(net ~ edges + nodematch("grade"),
+                            target.stats = c(124, 93)) 
+mod_stronghomophily
+
+
+mod_weakhomophily <- ergm(net ~ edges + nodematch("grade"), 
+                          target.stats = c(124, 31))
+sim_strong_homophily <- simulate(mod_stronghomophily, seed = 1006) 
+
+summary(sim_strong_homophily ~ edges + nodematch("grade")) 
+
+sim_weak_homophily <- simulate(mod_weakhomophily, seed = 1009) 
+summary(sim_weak_homophily ~ edges + nodematch("grade")) 
+
+par(mfrow = c(1, 2))
+plot(sim_weak_homophily, vertex.col = "grade", main = "Weak Homophily")
+plot(sim_strong_homophily, vertex.col = "grade", main = "Strong Homophily")
+
+gtrans(sim_weak_homophily)
+gtrans(sim_strong_homophily)
+```
+
+
+```{r 13.9, echo=TRUE}
+#Example on a Large Network
+url3 <- "https://github.com/JeffreyAlanSmith/Integrated_Network_Science/raw/master/data/coauthorship_edgelist.txt"
+
+coauthor_edgelist <- read.table(file = url3, header = T)
+head(coauthor_edgelist)
+
+url4 <- "https://github.com/JeffreyAlanSmith/Integrated_Network_Science/raw/master/data/coauthorship_attributes.txt"
+
+coauthor_attributes <- read.table(file = url4, header = T)
+head(coauthor_attributes)
+
+coauthor_attributes$prestige <- car::recode(coauthor_attributes$prestige,
+                                       as.factor = F, 
+                                       "0 = 'low prestige'; 
+                                       1 = 'high prestige'")
+
+coauthor_attributes$research_type <- car::recode(coauthor_attributes$research_type, 
+                                            as.factor = F, 
+                                            "0 = 'qualitative'; 
+                                            1 = 'quantitative'; 
+                                            2 = 'mixed'")
+
+
+coauthorship_net <- network(x = coauthor_edgelist, directed = F, 
+                            vertices = coauthor_attributes) 
+
+coauthorship_net
+
+#mod1 <- ergm(coauthorship_net ~ edges + nodematch("research_type") +
+#               nodematch("prestige"))
+#summary(mod1)
+
+#mod2 <- ergm(coauthorship_net ~ edges + nodematch("research_type") +
+ #              nodematch("prestige") + nodefactor("research_type") + 
+  #             nodefactor("prestige"))
+
+#summary(mod2)
+
+#Compilation of mod1 and mod2 take too long so I will be commenting them out
+
+
+library(ergm.ego)
+url5 <- "https://github.com/JeffreyAlanSmith/Integrated_Network_Science/raw/master/data/coauthorship_egodat.Rdata"
+
+load(url(description = url5))
+
+coauthorship_egodat
+
+set.seed(200)
+coauthorship_samp <- sample(coauthorship_egodat, 25000, replace = T)
+mod1_samp <- ergm.ego(coauthorship_samp ~ edges + 
+                        nodematch("research_type") +  
+                        nodematch("prestige"), 
+                      popsize = 60098, 
+                      control = control.ergm.ego(ppopsize = 25000, 
+                                        ergm = control.ergm(parallel = 2)))
+summary(mod1_samp)
+```
+
+```{r 13.10, echo=TRUE}
+#ERGM on a Valued Network 
+url6 <- "https://github.com/JeffreyAlanSmith/Integrated_Network_Science/raw/master/data/social_interaction_edgelist.txt"
+
+social_interactions <- read.table(file = url6, header = T)
+
+head(social_interactions)
+
+url7 <- "https://github.com/JeffreyAlanSmith/Integrated_Network_Science/raw/master/data/social_interaction_attributes.txt"
+
+attributes <- read.table(file = url7, header = T, stringsAsFactors = F)
+
+social_net <- network(x = social_interactions, directed = F,
+                      vertices = attributes)
+
+social_net
+
+library(ggplot2)
+library(GGally)
+
+ggnet2(social_net, node.color = "gender", node.size = 7,
+       palette = c("male" = "navy", "female" = "lightskyblue"), 
+       edge.size = get.edge.attribute(social_net, "count") / 2.75, 
+       edge.color = "grey80") +
+  guides(size = "none")
+
+#Baseline ERGM on a valued Network 
+
+library(ergm.count)
+
+count_mod1 <- ergm(social_net ~ sum, response = "count", 
+                   reference = ~ Poisson)
+summary(count_mod1)
+
+
+#Adding Nodematch and Nodefactor Terms
+count_mod2 <- ergm(social_net ~ sum + nodematch("gender", form = "sum") + 
+                     nodematch("race", form = "sum") + 
+                     nodefactor("gender", form = "sum") + 
+                     nodefactor("race", form = "sum"), response = "count", 
+                   reference = ~ Poisson, 
+                   control = control.ergm(MCMC.samplesize = 5000))
+
+summary(count_mod2)
+
+count_sim_mod2 <- simulate(count_mod2, nsim = 1)
+ggnet2(count_sim_mod2, node.color = "gender", node.size = 7,
+       palette = c("male" = "navy", "female" = "lightskyblue"), 
+       edge.size = get.edge.attribute(count_sim_mod2, "count") / 2.75, 
+       edge.color = "grey80") +
+  guides(size = "none")
+
+count_sim_mod2_stats <- simulate(count_mod2, nsim = 100,
+                                 monitor = ~ nonzero, output = c("stats"))
+
+data.frame(sim = mean(count_sim_mod2_stats[, "nonzero"]), 
+           empirical = summary(social_net ~ nonzero, response = "count"))
+
+count_mod3 <- ergm(social_net ~ sum + nodematch("gender", form = "sum") + 
+                     nodematch("race", form = "sum") + 
+                     nodefactor("gender", form = "sum") + 
+                     nodefactor("race", form = "sum") + nonzero, 
+                   response = "count", 
+                   reference = ~ Poisson,
+                   control = control.ergm(MCMC.samplesize = 5000))
+
+summary(count_mod3)
+
+#Transitivity in Valued Networks
+
+count_mod4 <- ergm(social_net ~ sum + nodematch("gender", form = "sum") + 
+                     nodematch("race", form = "sum") + 
+                     nodefactor("gender", form = "sum") + 
+                     nodefactor("race", form = "sum") + nonzero + 
+                     transitiveweights("min", "max", "min"), 
+                   response = "count", 
+                   reference = ~ Poisson, 
+                   control = control.ergm(MCMC.samplesize = 5000))
+
+summary(count_mod4)
+```

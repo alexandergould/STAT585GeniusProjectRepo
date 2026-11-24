@@ -1,0 +1,22 @@
+---
+title: "Gould_Alex_STA585ProjectAnalysis"
+format: pdf
+editor: visual
+---
+```{r, echo=TRUE}
+
+
+library(ergm) 
+A <- as
+S <- 
+  
+net <- network::network(A,directed=TRUE,matrix.type="adjacency") 
+f0 <- ergm(net ~ edges + edgecov(S)) 
+f1 <- ergm(net ~ edges + edgecov(S) + mutual) 
+f2 <- ergm(net ~ edges + edgecov(S) + mutual + gwidegree(.5,fixed=TRUE) + gwodegree(.5,fixed=TRUE)) 
+f3 <- ergm(net ~ edges + edgecov(S) + mutual + gwidegree(.5,fixed=TRUE) + gwodegree(.5,fixed=TRUE) + gwesp(.5,fixed=TRUE,type="OTP")) 
+mcmc.diagnostics(f3) 
+plot(gof(f3))
+
+
+```
