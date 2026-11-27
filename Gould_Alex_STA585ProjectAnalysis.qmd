@@ -4,19 +4,31 @@ format: pdf
 editor: visual
 ---
 ```{r, echo=TRUE}
-
+load("/Users/alexgould/Desktop/STA585GeniusProject/graphs.Rdata")
 
 library(ergm) 
-A <- as
-S <- 
-  
+A <- as_adjacency_matrix(g)
+S <- outer(nodes_study$tag, nodes_study$tag, FUN = "==") * 1   # 1 if same top tag, 0 otherwise
+S[is.na(S)] <- 0                           # users with no tag -> 0
+diag(S) <- 0       
+
 net <- network::network(A,directed=TRUE,matrix.type="adjacency") 
 f0 <- ergm(net ~ edges + edgecov(S)) 
-f1 <- ergm(net ~ edges + edgecov(S) + mutual) 
+f1 <- ergm(net ~ edges + edgecov(S) + mutual, control =control.ergm(
+             MCMC.burnin = 50000,
+             MCMC.interval = 5000,
+             MCMC.samplesize = 5000,
+             MCMLE.maxit = 30,
+             parallel = 4, parallel.type = "PSOCK")) 
+summary(f1)
 f2 <- ergm(net ~ edges + edgecov(S) + mutual + gwidegree(.5,fixed=TRUE) + gwodegree(.5,fixed=TRUE)) 
+summary(f2)
 f3 <- ergm(net ~ edges + edgecov(S) + mutual + gwidegree(.5,fixed=TRUE) + gwodegree(.5,fixed=TRUE) + gwesp(.5,fixed=TRUE,type="OTP")) 
+
+save(f1, file = "/Users/alexgould/Desktop/STA585GeniusProject/mcmcmodels.Rdata")
 mcmc.diagnostics(f3) 
 plot(gof(f3))
+
 
 
 ```
