@@ -67,12 +67,12 @@ load("/Users/alexgould/Desktop/STA585GeniusProject/f2i.Rdata")
          # control = ctrl(init = c(-6.737412, 0.276967, 6.314025, -1.730428, -2.381129)),
           # verbose = TRUE)
 
-#f3reduced <- ergm(net ~ edges + edgecov(S) + mutual + # No gwidegree term, did not converge in 40 iterations
+#f3reduced <- ergm(net ~ edges + edgecov(S) + mutual + # No gwidegree term, did not converge in 30 iterations
  #            gwesp(.25, fixed = TRUE, type = "OTP"),
-  #         control = ctrl(init = c(unname(coef(resultsf2i))[1:3], 0), maxit = 40),
-   #        verbose = TRUE)
+  #         control = ctrl(init = c(unname(coef(resultsf2i))[1:3], 0), maxit = 30),
+ #          verbose = TRUE)
 #saveRDS(f3reduced, "/Users/alexgould/Desktop/STA585GeniusProject/f3red.rds")
-#save(f3reduced,file = "/Users/alexgould/Desktop/STA585GeniusProject/f3red.Rdata" )
+#save(f3reduced,file ="/Users/alexgould/Desktop/STA585GeniusProject/f3red.Rdata") 
 load("/Users/alexgould/Desktop/STA585GeniusProject/f3red.Rdata")
 
 
@@ -84,9 +84,9 @@ load("/Users/alexgould/Desktop/STA585GeniusProject/f3red.Rdata")
      #      verbose = TRUE)
 
 #saveRDS(f3full, "/Users/alexgould/Desktop/STA585GeniusProject/f3.rds")
-#save(f3full, file = "/Users/alexgould/Desktop/STA585GeniusProject/f3red.Rdata")
+#save(f3full, file = "/Users/alexgould/Desktop/STA585GeniusProject/f3.Rdata")
 
-load("/Users/alexgould/Desktop/STA585GeniusProject/f3red.Rdata")
+load("/Users/alexgould/Desktop/STA585GeniusProject/f3.Rdata")
 ```
 
 ```{r, echo=TRUE}
