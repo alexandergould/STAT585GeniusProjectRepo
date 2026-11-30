@@ -73,6 +73,9 @@ edges_study <- edges_nominal[edges_nominal$follower  %in% study_users &
                              c("follower", "following")]
 edges_study <- unique(edges_study)
 
+# keep only study users with at least one tie in the study network
+study_users <- intersect(study_users, union(edges_study$follower, edges_study$following))
+
 # Nodes: ALL study users, isolates included
 nodes_one   <- datausers_nominal[!duplicated(datausers_nominal$url_name) &
                                  datausers_nominal$url_name %in% study_users, ]
@@ -102,21 +105,18 @@ for (r in all_roles) {
 }
 nodes_study <- subset(nodes_study, select = -roles)
 
-# Full graph for modeling: isolates KEPT
+# Full graph 
 g <- graph_from_data_frame(d = edges_study, vertices = nodes_study, directed = TRUE)
 
 c(nodes = vcount(g), edges = ecount(g),
   isolates = sum(degree(g) == 0), loops = sum(which_loop(g)))
 
-## ---- CHANGED: plot only the connected part, report the isolates ----
-n_iso  <- sum(degree(g) == 0)
-g_plot <- delete_vertices(g, which(degree(g) == 0))   # g itself is untouched
-
+## ---- CHANGED: plot only the connected part, ----
 set.seed(585)
-lay <- layout_with_fr(g_plot)
+lay <- layout_with_fr(g)
 
 par(mar = c(0, 0, 0, 0))
-plot(g_plot,
+plot(g,
      layout = lay,
      vertex.label = NA,
      vertex.size = degree(g_plot, mode = "in")/60,
@@ -125,6 +125,8 @@ plot(g_plot,
      edge.arrow.size = 0.5,
      edge.color = adjustcolor("grey40", 0.4))
 title(sub = paste(n_iso, "isolated nodes omitted from this figure"))
+
+save(g, nodes_study, edges_study, file = "/Users/alexgould/Desktop/STA585GeniusProject/graphs.Rdata")
 
 ```
 
@@ -180,7 +182,7 @@ assortativity_degree(g, directed = TRUE)
 assortativity_nominal(g,types = as.numeric(factor(V(g)$tag)), directed = TRUE)
 
 
-#F: Graph Partinitioning 
+#F: Graph Partitioning 
 #cluster_fast_greedy(g)
 #Only works on undirected graphs 
 #Havent learned a community detection approach for directed so heres one from Claude: 

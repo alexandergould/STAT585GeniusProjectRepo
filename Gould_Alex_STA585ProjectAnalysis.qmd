@@ -5,30 +5,104 @@ editor: visual
 ---
 ```{r, echo=TRUE}
 load("/Users/alexgould/Desktop/STA585GeniusProject/graphs.Rdata")
-
+library(igraph)
 library(ergm) 
-A <- as_adjacency_matrix(g)
-S <- outer(nodes_study$tag, nodes_study$tag, FUN = "==") * 1   # 1 if same top tag, 0 otherwise
-S[is.na(S)] <- 0                           # users with no tag -> 0
-diag(S) <- 0       
+A <- as.matrix(as_adjacency_matrix(g, sparse = FALSE))
+diag(A) <- 0
+stopifnot(all(A %in% c(0, 1)))
 
-net <- network::network(A,directed=TRUE,matrix.type="adjacency") 
-f0 <- ergm(net ~ edges + edgecov(S)) 
-f1 <- ergm(net ~ edges + edgecov(S) + mutual, control =control.ergm(
-             MCMC.burnin = 50000,
-             MCMC.interval = 5000,
-             MCMC.samplesize = 5000,
-             MCMLE.maxit = 30,
-             parallel = 4, parallel.type = "PSOCK")) 
-summary(f1)
-f2 <- ergm(net ~ edges + edgecov(S) + mutual + gwidegree(.5,fixed=TRUE) + gwodegree(.5,fixed=TRUE)) 
-summary(f2)
-f3 <- ergm(net ~ edges + edgecov(S) + mutual + gwidegree(.5,fixed=TRUE) + gwodegree(.5,fixed=TRUE) + gwesp(.5,fixed=TRUE,type="OTP")) 
+tag <- as.character(nodes_study$tag)
+stopifnot(all(nodes_study$id == V(g)$name))   # adjust column names
 
-save(f1, file = "/Users/alexgould/Desktop/STA585GeniusProject/mcmcmodels.Rdata")
-mcmc.diagnostics(f3) 
-plot(gof(f3))
+S <- outer(tag, tag, FUN = "==") * 1
+S[is.na(S)] <- 0
+diag(S) <- 0
+
+net <- network::network(A, directed = TRUE, matrix.type = "adjacency")
+
+ctrl <- function(init = NULL, maxit = 40) {
+  control.ergm(
+    init = init,
+    MCMC.burnin     = 50000,
+    MCMC.interval   = 5000,
+    MCMC.samplesize = 5000,
+    MCMLE.maxit     = maxit,
+    MCMLE.termination = "Hummel",
+    MCMLE.effectiveSize = NULL,
+    seed = 585,
+    parallel = 4, parallel.type = "PSOCK"
+  )
+}
+
+f0 <- ergm(net ~ edges + edgecov(S))
+saveRDS(f0, "/Users/alexgould/Desktop/STA585GeniusProject/f0.rds")
+save(f0, file = "/Users/alexgould/Desktop/STA585GeniusProject/f0.Rdata") # Save model data
+
+#f1prevresults <- readRDS("/Users/alexgould/Desktop/STA585GeniusProject/f1.rds") #Save estimates
+#f1 <- ergm(net ~ edges + edgecov(S) + mutual,
+  #        control = ctrl(init = unname(coef(f1prevresults))),
+ #         verbose = TRUE)
+#saveRDS(f1, "/Users/alexgould/Desktop/STA585GeniusProject/f1.rds")
+#save(f1, file = "/Users/alexgould/Desktop/STA585GeniusProject/f1.Rdata") # Save model data
+load("/Users/alexgould/Desktop/STA585GeniusProject/f1.Rdata")
+#Did not converge in 40 iterations
+#f2oprevresults <- readRDS("/Users/alexgould/Desktop/STA585GeniusProject/f20.rds")
+#f2o <- ergm(net ~ edges + edgecov(S) + mutual + gwodegree(.5, fixed = TRUE),
+ #           control = ctrl(init = c(unname(coef(f2oprevresults)))), verbose = TRUE)
+#saveRDS(f2o, "/Users/alexgould/Desktop/STA585GeniusProject/f20.rds")
+#save(f2o,file = "/Users/alexgould/Desktop/STA585GeniusProject/f2o.Rdata" )
+load("/Users/alexgould/Desktop/STA585GeniusProject/f2o.Rdata")
+#Converged
+resultsf2i <- readRDS("/Users/alexgould/Desktop/STA585GeniusProject/f2i.rds")#Converged, use most estimates
+#f2i <- ergm(net ~ edges + edgecov(S) + mutual + gwidegree(.5, fixed = TRUE),
+          #  control = ctrl(init = unname(coef(resultsf2i))), verbose = TRUE)
+#saveRDS(f2i, "/Users/alexgould/Desktop/STA585GeniusProject/f2i.rds") #Save estimates
+#save(f2i, file = "/Users/alexgould/Desktop/STA585GeniusProject/f2i.Rdata")#Save model data
+load("/Users/alexgould/Desktop/STA585GeniusProject/f2i.Rdata")
 
 
+#Model did not converge in 81 iterations over 10+ hours, possible model degeneracy
+#f2 <- ergm(net ~ edges + edgecov(S) + mutual +
+         #    gwidegree(.5, fixed = TRUE) + gwodegree(.5, fixed = TRUE),
+         # control = ctrl(init = c(-6.737412, 0.276967, 6.314025, -1.730428, -2.381129)),
+          # verbose = TRUE)
+
+#f3reduced <- ergm(net ~ edges + edgecov(S) + mutual + # No gwidegree term, did not converge in 40 iterations
+ #            gwesp(.25, fixed = TRUE, type = "OTP"),
+  #         control = ctrl(init = c(unname(coef(resultsf2i))[1:3], 0), maxit = 40),
+   #        verbose = TRUE)
+#saveRDS(f3reduced, "/Users/alexgould/Desktop/STA585GeniusProject/f3red.rds")
+#save(f3reduced,file = "/Users/alexgould/Desktop/STA585GeniusProject/f3red.Rdata" )
+load("/Users/alexgould/Desktop/STA585GeniusProject/f3red.Rdata")
+
+
+#f3full <- ergm(net ~ edges + edgecov(S) + mutual + #Model with gwidegree term but without gwodegree term, did not converge in 30 iterations
+ #            gwidegree(.5, fixed = TRUE) + 
+  #           #gwodegree(.5, fixed = TRUE) +
+   #          gwesp(.25, fixed = TRUE, type = "OTP"),
+    #       control = ctrl(init = c(unname(coef(f2i)), 0), maxit = 30),
+     #      verbose = TRUE)
+
+#saveRDS(f3full, "/Users/alexgould/Desktop/STA585GeniusProject/f3.rds")
+#save(f3full, file = "/Users/alexgould/Desktop/STA585GeniusProject/f3red.Rdata")
+
+load("/Users/alexgould/Desktop/STA585GeniusProject/f3red.Rdata")
+```
+
+```{r, echo=TRUE}
+pdf("/Users/alexgould/Desktop/STA585GeniusProject/mcmcplots.pdf", width = 10, height = 14)
+mcmc.diagnostics(f1)
+mcmc.diagnostics(f2o)
+mcmc.diagnostics(f2i)
+mcmc.diagnostics(f3reduced)
+mcmc.diagnostics(f3full) # Final ergm model 
+
+dev.off()
+
+pdf("/Users/alexgould/Desktop/STA585GeniusProject/gofplots.pdf", width = 10, height = 8)
+plot(gof(f1, GOF = ~idegree + odegree + espartners, control = control.gof.ergm(nsim = 50)))
+plot(gof(f2i, GOF = ~idegree + odegree + espartners, control = control.gof.ergm(nsim = 50)))
+
+dev.off()
 
 ```
