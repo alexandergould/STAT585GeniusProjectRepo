@@ -89,7 +89,7 @@ for (path in json_files) {
 ```
 
 | File | Apparent Structure | Implications |
-|------------------------|------------------------|------------------------|
+|----|----|----|
 | annotation_info.json | Annotation metadata, lit of contribution stats, list of edit objects, long HTML text | Most complicated file, extract select metadata and relationships in batches, avoid retaining text unless necessary |
 | artist_info.json | Artist profiles, "roles" array, extensive "songs" array | Keep song relationships separate from profile fields, verify what an "artist" record represents |
 | song_info.json | Song metadata, "tags" array, annotation is "null" | Useful for song-to-tag relationships, tags include genres and other labels |
@@ -434,7 +434,7 @@ data.frame(
 ```
 
 | Output | Interpretation |
-|------------------------------------|------------------------------------|
+|----|----|
 | 1,778,595 imported rows | Recorded follower relationships before cleaning |
 | 0 missing / blank endpoints | Every row has both endpoint identifiers |
 | 1,219 self-loops | Rows where follower and following match |

@@ -13,4 +13,10 @@ initialfiles.Rdata
 .Ruserdata
 .Rproj.user/
 /STAT585GeniusProjectRepo.Rproj
-gitignore
+gitignore*.html
+*_files/
+.Rhistory
+.RData
+.Rproj.user/
+*.html
+*_files/
