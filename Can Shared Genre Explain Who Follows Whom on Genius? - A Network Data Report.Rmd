@@ -3,9 +3,9 @@ title: "Can Shared Genre Explain Who Follows Whom on Genius? - A Network Data Re
 author: "Callum Magarian, Alex Gould"
 date: "`r format(Sys.Date(), '%B %d, %Y')`"
 output:
-  pdf_document:
+  bookdown::pdf_document2:
     number_sections: true
-    fig_caption: true
+    toc: false
 ---
 
 ```{r setup, include=FALSE}
@@ -17,15 +17,15 @@ library(igraph); library(knitr)
 load("graphs.Rdata")
 ```
 
-## Abstract
+\abstract
 
 
 \newpage
 
-## Introduction and Literature Review
+# Introduction and Literature Review
 
 
-## Data and Descriptive Analysis
+# Data and Descriptive Analysis
 
 
 
@@ -71,6 +71,8 @@ Models containing dyad-dependent terms were fit by MCMC maximum likelihood, with
 Table 1 compares the observed network to the two random graph models. Mean degree and density are fixed by construction under both models, so we do not test them. The observed network departs strongly from the classical $G(n,m)$ model on every statistic we tested. Hubs are far more extreme: the largest in-degree is 285 against about 15 under the null, and the largest out-degree is 891 against about 15. Clustering is also much higher than chance. Global transitivity is 0.076 against 0.003, and mean local clustering is 0.351 against 0.003. Degree assortativity is $-0.198$ against a null value of essentially zero. Every comparison gives $p = 0.048$, the smallest value 20 simulations can produce. The z-scores are enormous because the null standard deviations are tiny, so we place more weight on the size of these gaps than on the z-scores themselves.
 
 ```{r table1}
+library(knitr)
+library(kableExtra)
 t1 <- data.frame(
   Statistic = c("SD of in-degree", "SD of out-degree", "Max in-degree",
                 "Max out-degree", "Global clustering", "Mean local clustering",
@@ -83,7 +85,7 @@ t1 <- data.frame(
 )
 names(t1) <- c("Statistic", "Observed", "G(n,m) mean", "p", "Degree-preserving mean", "p")
 knitr::kable(t1, booktabs = TRUE, align = "lrrrrr",
-             caption = "Observed network characteristics compared to 20 simulated graphs from each null model.")
+             caption = "Observed network characteristics compared to 20 simulated graphs from each null model.")|>kable_styling(latex_options = "HOLD_position")
 ```
 
 The degree-preserving model shows how much of this is explained by the degree sequence alone. By construction it reproduces the degree spread and the hubs. It also reproduces most of the disassortativity: the simulated assortativity is $-0.195$ against the observed $-0.198$, and this difference is not significant at the 0.05 level ($p = 0.095$). Disassortative mixing therefore appears to be largely a consequence of the degree distribution, with a few very high-degree accounts connected to many low-degree ones. Clustering is a different story. Observed global clustering (0.076) and mean local clustering (0.351) both sit above their degree-preserving counterparts (0.072 and 0.290), and the number of nodes with undefined local clustering is higher as well (1,403 against about 1,199). The gap in global clustering is small in absolute terms, but it is many null standard deviations wide, which suggests that triangle formation is a modest effect beyond what degrees imply.
@@ -99,7 +101,7 @@ t2 <- data.frame(
 )
 names(t2) <- c("Statistic", "Observed", "G(n,m): mean (range)", "Degree-preserving: mean (range)")
 knitr::kable(t2, booktabs = TRUE, align = "lrrr",
-             caption = "Infomap community structure in the observed network and in 20 simulated graphs from each null model.")
+             caption = "Infomap community structure in the observed network and in 20 simulated graphs from each null model.")|>kable_styling(latex_options = "HOLD_position")
 ```
 
 Genre also shows a modest link to structure. Observed nominal assortativity by genre is 0.061, compared to a permutation mean of $-0.002$ (SD 0.004), which is about 16 permutation standard deviations above the mean. The normalized mutual information between the Infomap partition and genre is 0.277. Users do slightly prefer to follow users with the same dominant genre, and communities overlap somewhat with genre, but genre is not the main driver of community membership.
@@ -128,10 +130,10 @@ t3 <- data.frame(
 )
 names(t3) <- c("Statistic", "Sample mean", "95% CI", "Full network")
 knitr::kable(t3, booktabs = TRUE, align = "lrrr",
-             caption = "Incident-edge sampling (2,000 edges, 500 replicates): sample means and 95% confidence intervals compared to the full network.")
+             caption = "Incident-edge sampling (2,000 edges, 500 replicates): sample means and 95% confidence intervals compared to the full network.")|>kable_styling(latex_options = "HOLD_position")
 ```
 
-Figure A1 in the Appendix shows how the sample means change with the number of sampled edges. Mean degree, global clustering, and maximum in-degree all increase roughly linearly with the number of edges, and all remain below the full-network values even at 8,000 sampled edges (about 46% of the edges). These statistics are therefore tied closely to the sampling fraction, and a sample would need to be much larger than ours before it matched the full network. The number of communities also rises steadily but with a flattening slope. Degree assortativity behaves differently. It moves from about $-0.165$ at 500 edges to roughly $-0.195$ at 8,000, converging to the full-network value as the sample grows. Density is not monotone in the sample size, falling from its value at 500 edges and rising again at 8,000, and it stays in a narrow band near the full-network value, so it tells us little about sampling bias. Overall, incident-edge sampling preserves the sign and rough size of degree mixing but understates hubs and clustering, and conclusions about the latter two should not be drawn from small samples.
+Figure \@ref(fig:figA1) in the Appendix shows how the sample means change with the number of sampled edges. Mean degree, global clustering, and maximum in-degree all increase roughly linearly with the number of edges, and all remain below the full-network values even at 8,000 sampled edges (about 46% of the edges). These statistics are therefore tied closely to the sampling fraction, and a sample would need to be much larger than ours before it matched the full network. The number of communities also rises steadily but with a flattening slope. Degree assortativity behaves differently. It moves from about $-0.165$ at 500 edges to roughly $-0.195$ at 8,000, converging to the full-network value as the sample grows. Density is not monotone in the sample size, falling from its value at 500 edges and rising again at 8,000, and it stays in a narrow band near the full-network value, so it tells us little about sampling bias. Overall, incident-edge sampling preserves the sign and rough size of degree mixing but understates hubs and clustering, and conclusions about the latter two should not be drawn from small samples.
 
 ## ERGM analysis
 
@@ -145,7 +147,7 @@ t4 <- data.frame(
   f2i = c("-6.584", "0.215 (1.24)", "6.389 (595)", "-4.425 (0.012)")
 )
 knitr::kable(t4, booktabs = TRUE, align = "lrrr",
-             caption = "Estimates (odds ratios in parentheses) for the converged ERGMs.")
+             caption = "Estimates (odds ratios in parentheses) for the converged ERGMs.")|>kable_styling(latex_options = "HOLD_position")
 ```
 
 In f0, the edges coefficient of $-6.823$ gives a baseline tie probability of about 0.11% for a pair with different genre labels ($S = 0$), which reflects how sparse the network is. The genre coefficient of 0.764 (standard error 0.015) has an odds ratio of about 2.15, so sharing a genre roughly doubles the odds of a tie. For a pair with $S = 1$ the log-odds are $-6.059$, a probability of about 0.23%, which is twice the baseline but still very small. Both terms are highly significant.
@@ -154,54 +156,311 @@ Adding reciprocity in f1 changes the picture. The mutual coefficient of 6.378 co
 
 In f2i, the in-degree term pulls the genre coefficient down again to 0.215 (odds ratio 1.24), while reciprocity is essentially unchanged at 6.389. The `gwidegree` coefficient of $-4.425$ means that ties are much less likely to go to accounts with few followers. When an account with in-degree $k$ gains a follower, the change in this statistic is $(1 - e^{-0.5})^k \approx 0.393^k$, which equals 1 for an account with no followers and shrinks toward zero as followers accumulate. For an account with no followers, the odds of a tie are therefore multiplied by $e^{-4.425} \approx 0.012$ relative to an already-popular account. The edges coefficient of $-6.584$ is the baseline for a tie into a popular account, and for an account with no followers it becomes $-11.009$, a probability of about 0.0017%. This points to a strong popularity effect, in which a small number of accounts attract most of the followers, consistent with the hubs we found in the descriptive and significance analyses. Because f2i is the most complete model that converged, we treat it as our final model.
 
-We also attempted a transitivity term (`gwesp`), since the significance analysis suggested clustering beyond what degrees imply. Neither f3reduced nor f3full converged, and the non-convergence shows up clearly in the diagnostics. For f3full, the sampled statistics drift in straight lines with almost no mixing, and the densities are multimodal (Appendix Figure A6). The `gwesp` coefficient was positive in both runs (about 1.07 and 1.26), but with chains in this state we cannot use it as evidence of transitivity. The out-degree model f2o also failed, with sampled statistics that drifted steadily and a `gwodegree` statistic that stayed flat (Appendix Figure A4).
+We also attempted a transitivity term (`gwesp`), since the significance analysis suggested clustering beyond what degrees imply. Neither f3reduced nor f3full converged, and the non-convergence shows up clearly in the diagnostics. For f3full, the sampled statistics drift in straight lines with almost no mixing, and the densities are multimodal (Appendix Figure \@ref(fig:figA6)). The `gwesp` coefficient was positive in both runs (about 1.07 and 1.26), but with chains in this state we cannot use it as evidence of transitivity. The out-degree model f2o also failed, with sampled statistics that drifted steadily and a `gwodegree` statistic that stayed flat (Appendix Figure \@ref(fig:figA4)).
 
-For the converged models, the MCMC diagnostics are shown in Appendix Figures A2 and A3. In f1, the trace plots for `edges` and `edgecov(S)` mix reasonably well and the densities are roughly symmetric and unimodal, while `mutual` mixes less well. In f2i the mixing is weaker, and one chain drifts away from the others in each of the four statistics, which suggests that even this model is only approximately converged and that its standard errors and coefficients should be read with some caution.
+For the converged models, the MCMC diagnostics are shown in Appendix Figures \@ref(fig:figA2) and \@ref(fig:figA3). In f1, the trace plots for `edges` and `edgecov(S)` mix reasonably well and the densities are roughly symmetric and unimodal, while `mutual` mixes less well. In f2i the mixing is weaker, and one chain drifts away from the others in each of the four statistics, which suggests that even this model is only approximately converged and that its standard errors and coefficients should be read with some caution.
 
-Goodness of fit is poor for both converged models (Appendix Figures A7 and A8). In f1 and f2i the observed model statistics fall in the extreme tail of the simulated distributions. The observed in-degree and edgewise shared partner distributions also differ clearly from the simulated ones: the data have a large share of accounts with one or no followers and a long right tail, while the simulated networks are more concentrated at moderate degrees. Edges that close many triangles are also rarer in the simulations than in the data. Adding the in-degree term in f2i did not noticeably improve any of these plots. Taken together, the converged models capture the main drivers of ties (reciprocity, popularity, and a small genre effect) but not the full degree distribution or the amount of transitive closure, which is the main limitation of our ERGM analysis.
+Goodness of fit is poor for both converged models (Appendix Figures \@ref(fig:figA7) and \@ref(fig:figA8)). In f1 and f2i the observed model statistics fall in the extreme tail of the simulated distributions. The observed in-degree and edgewise shared partner distributions also differ clearly from the simulated ones: the data have a large share of accounts with one or no followers and a long right tail, while the simulated networks are more concentrated at moderate degrees. Edges that close many triangles are also rarer in the simulations than in the data. Adding the in-degree term in f2i did not noticeably improve any of these plots. Taken together, the converged models capture the main drivers of ties (reciprocity, popularity, and a small genre effect) but not the full degree distribution or the amount of transitive closure, which is the main limitation of our ERGM analysis.
 
 
 ## Conclusions, Limitations, and Future Research Directions
 
+Promising results were found in our Descriptive Analysis, significance analysis, sampling analysis, and ERGM analysis according to our research question of whether top annotation genre is a significant predictor of social network ties. 
 
 
+\newpage
 
 ## Appendix
-```{r code-placeholder, echo=TRUE, eval=FALSE}
-# Paste the code for the significance, sampling, and ERGM analyses here.
+```{r full-code, echo=TRUE, eval=FALSE}
+## Significance analysis 
+
+#Creating Classical Random Graph
+n <- vcount(g)
+m <- ecount(g)
+# simulating classical random graphs
+set.seed(42)
+nsim <- 20
+sim_graphs <- lapply(1:nsim, function(i) sample_gnm(n, m, directed = TRUE))
+# establishing function that computes characteristics under the same sample
+stats_func <- function(h) {
+  loc <- transitivity(h, type = "local")
+  # including necessary statistics
+  c(mean_degree = mean(degree(h, mode = "in")),
+    sd_in = sd(degree(h, mode = "in")),
+    sd_out = sd(degree(h, mode = "out")),
+    max_in = max(degree(h, mode = "in")),
+    max_out = max(degree(h, mode = "out")),
+    density = edge_density(h),
+    global_cc = transitivity(h, type = "global"),
+    mean_loc = mean(loc, na.rm = TRUE),
+    n_undef = sum(is.na(loc)),
+    assort_d = assortativity_degree(h, directed = TRUE))}
+# observation variable
+observations <- stats_func(g)
+
+# Comparing observed to simulated values
+compare_sims <- function(obs, sims) {
+  # defining variables for statistical questions
+  mu <- colMeans(sims); s <- apply(sims, 2, sd)
+  p <- sapply(seq_along(obs), function(i)
+    (sum(abs(sims[, i] - mu[i]) >= abs(obs[i] - mu[i])) + 1) / (nrow(sims) + 1))
+  data.frame(observed = obs, sim_mean = mu, sim_sd = s,
+             z_score = (obs - mu) / s, p_two_sided = p)}
+
+# including community summary
+comm_tab <- function(s, obs)
+  round(rbind(observed = obs, sim_mean = colMeans(s),
+              sim_min = apply(s, 2, min), sim_max = apply(s, 2, max)), 3)
+# storing graphs rather than resampling
+sims <- t(sapply(sim_graphs, stats_func))
+# comparing observed values to the simulated values
+round(compare_sims(observations, sims), 4)
+
+#Community Detection Simulation
+
+# simulated communities
+community_sim <- t(sapply(sim_graphs[1:20], function(h) {
+  hc <- induced_subgraph(h, which(degree(h) > 0))
+  im <- cluster_infomap(hc, nb.trials = 10)
+  c(n_comm = length(im), largest = max(sizes(im)),
+    mod = modularity(hc, membership(im), directed = TRUE))}))
+community_sim
+# observing community simulation output
+comm_tab(community_sim, obs_comm)
+
+#Generalized Random graph: Degree preserving model
+
+# confirming same in and out degree for users
+in_deg <- degree(g, mode = "in")
+out_deg <- degree(g, mode = "out")
+nsim <- 20
+# creating nsim random directed graphs
+deg_graphs <- lapply(1:nsim, function(i)
+  sample_degseq(out_deg, in_deg, method = "edge.switching.simple"))
+
+#Standard statistics
+# applying the same function as used for classical graphs
+deg_sims <- t(sapply(deg_graphs, stats_func))
+# comparing observed values to the simulated values
+round(compare_sims(observations, deg_sims), 4)
+
+#Generalized dominant tag simulation
+# converting tags to numbers
+tag_num <- as.numeric(factor(V(g)$tag))
+obs_tag <- assortativity_nominal(g, tag_num, directed = TRUE)
+# shuffling tags amongst users to help define structure
+set.seed(585)
+perm_tag <- replicate(nsim, assortativity_nominal(g, sample(tag_num), directed = TRUE))
+c(observed = obs_tag, perm_mean = mean(perm_tag), perm_sd = sd(perm_tag))
+
+#Generalized Community Detection simulation
+# using infomap on 20 stored graphs
+ncomm_graphs <- deg_graphs
+set.seed(585)
+# running degree community with defined function
+deg_comm <- t(sapply(deg_graphs, function(h) {
+  hc <- induced_subgraph(h, which(degree(h) > 0))
+  im_h <- cluster_infomap(hc, nb.trials = 10)
+  c(n_comm = length(im_h),
+    largest = max(sizes(im_h)),
+    mod = modularity(hc, membership(im_h), directed = TRUE))}))
+# saving output
+saveRDS(deg_comm, "deg_comm_20.rds")
+# outputting summaries
+colMeans(deg_comm)
+obs_comm
+comm_tab(deg_comm, obs_comm)
+
+
+## Significance Analysis
+
+# setting up incident sampling
+incident_sample <- function(g, m_edges) {
+  subgraph_from_edges(g, eids = base::sample(ecount(g), m_edges),
+                 delete.vertices = TRUE)}
+set.seed(585)
+m_edges <- 2000
+runs <- 500
+# one sample check
+samples <- incident_sample(g, m_edges)
+vcount(samples); ecount(samples); is_directed(samples)
+
+#Adding community count
+
+# reusing statistics function with number of communities
+sample_stats <- function(h) {
+  c(stats_func(h),
+    n_comm = length(cluster_infomap(h, nb.trials = 10)))}
+
+#Sample replication
+
+# running samples to compute statistics
+incident_results <- t(replicate(runs, sample_stats(incident_sample(g, m_edges))))
+colMeans(incident_results, na.rm = TRUE)
+
+# constructing means and 95% confidence intervals
+conf_table <- function(res) {
+  means <- colMeans(res, na.rm = TRUE)
+  std_error <- apply(res, 2, sd, na.rm = TRUE) / sqrt(colSums(!is.na(res)))
+  cbind(mean = means, lower = means - 1.96 * std_error, upper = means + 1.96 * std_error)}
+round(conf_table(incident_results), 4)
+
+# comparing different amounts of sampled edges
+sizes_m <- c(500, 1000, 2000, 4000, 8000)
+set.seed(42)
+sens_runs <- 100
+# running samples statistics and average of samples
+sens <- sapply(sizes_m, function(m) {
+  res <- t(replicate(sens_runs, sample_stats(incident_sample(g, m))))
+  colMeans(res, na.rm = TRUE)})
+# displaying statistical output
+colnames(sens) <- sizes_m
+# providing full network reference values
+full_ref <- c(observations, n_comm = obs_comm[["n_comm"]])
+
+#Changes in outcomes based on sample size 
+out_dir <- "/Users/alexgould/Desktop/STA585GeniusProject/figures"
+dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
+png(file.path(out_dir, "sensitivity.png"), width = 10, height = 6, units = "in", res = 200)
+# full network references with sample statistics
+par(mfrow = c(2, 3))
+# providing plotted visualization for changes in statistics by sampling edge value
+for (stat in c("mean_degree", "density", "global_cc", "max_in", "assort_d", "n_comm")) {
+  plot(sizes_m, sens[stat, ], type = "b", xlab = "Sampled edges", ylab = stat, main = stat)}
+dev.off()
+
+## ERGM Analysis
+
+#Load in graph with no isolates from exploratory analysis
+load("/Users/alexgould/Desktop/STA585GeniusProject/graphs.Rdata")
+#Load in packages
+library(igraph)
+library(ergm) 
+#Coerce graph to adjacency matrix and impose standard requirements
+A <- as.matrix(as_adjacency_matrix(g, sparse = FALSE))
+diag(A) <- 0
+stopifnot(all(A %in% c(0, 1)))
+
+#Define tag (genre) variabe
+tag <- as.character(nodes_study$tag)
+stopifnot(all(nodes_study$id == V(g)$name))   # check column names
+
+#Define similarity matrix for genre similarity and impose requirements
+S <- outer(tag, tag, FUN = "==") * 1
+S[is.na(S)] <- 0
+diag(S) <- 0
+
+#Make a network object to fit with ERGM function
+net <- network::network(A, directed = TRUE, matrix.type = "adjacency")
+
+#Define standard MCMC control for models f1-f3full
+ctrl <- function(init = NULL, maxit = 40) {
+  control.ergm(
+    init = init,
+    MCMC.burnin     = 50000,
+    MCMC.interval   = 5000,
+    MCMC.samplesize = 5000,
+    MCMLE.maxit     = maxit,
+    MCMLE.termination = "Hummel",
+    MCMLE.effectiveSize = NULL,
+    seed = 585,
+    parallel = 4, parallel.type = "PSOCK"
+  )
+}
+
+#Fit model with only edges and edgecov(S) and save to directory 
+f0 <- ergm(net ~ edges + edgecov(S))
+saveRDS(f0, "/Users/alexgould/Desktop/STA585GeniusProject/f0.rds")
+save(f0, file = "/Users/alexgould/Desktop/STA585GeniusProject/f0.Rdata") # Save model data
+
+
+#Load results from previous f1 run
+f1prevresults <- readRDS("/Users/alexgould/Desktop/STA585GeniusProject/f1.rds") 
+#Initialize f1 with previous results and run
+f1 <- ergm(net ~ edges + edgecov(S) + mutual,
+          control = ctrl(init = unname(coef(f1prevresults))),
+          verbose = TRUE)
+#Save results and model Rdata to local directory
+saveRDS(f1, "/Users/alexgould/Desktop/STA585GeniusProject/f1.rds")
+save(f1, file = "/Users/alexgould/Desktop/STA585GeniusProject/f1.Rdata") 
+
+
+#Full f2 Model pictured below did not converge in 81 iterations over 10 hours 
+#Decided to split it up into out degree and in degree terms 
+f2 <- ergm(net ~ edges + edgecov(S) + mutual +
+             gwidegree(.5, fixed = TRUE) + gwodegree(.5, fixed = TRUE),
+          control = ctrl(init = c(unname(coef(resultsf1,0,0)))),
+           verbose = TRUE)
+
+
+#f2o based on out degree Did not converge in 40 iterations
+# Note: same code format as f1, we still save non-converging results
+f2oprevresults <- readRDS("/Users/alexgould/Desktop/STA585GeniusProject/f20.rds")
+f2o <- ergm(net ~ edges + edgecov(S) + mutual + gwodegree(.5, fixed = TRUE),
+            control = ctrl(init = c(unname(coef(f2oprevresults)))), verbose = TRUE)
+saveRDS(f2o, "/Users/alexgould/Desktop/STA585GeniusProject/f20.rds")
+save(f2o,file = "/Users/alexgould/Desktop/STA585GeniusProject/f2o.Rdata" )
+
+#f2i based on in-degree Converged fully
+resultsf2i <- readRDS("/Users/alexgould/Desktop/STA585GeniusProject/f2i.rds")
+f2i <- ergm(net ~ edges + edgecov(S) + mutual + gwidegree(.5, fixed = TRUE),
+           control = ctrl(init = unname(coef(resultsf2i))), verbose = TRUE)
+saveRDS(f2i, "/Users/alexgould/Desktop/STA585GeniusProject/f2i.rds") 
+save(f2i, file = "/Users/alexgould/Desktop/STA585GeniusProject/f2i.Rdata")
+
+#f3reduced with gwesp() term but no degree terms did not converge in 30 iterations
+f3reduced <- ergm(net ~ edges + edgecov(S) + mutual + 
+             gwesp(.25, fixed = TRUE, type = "OTP"),
+           control = ctrl(init = c(unname(coef(resultsf2i))[1:3], 0), maxit = 30),
+           verbose = TRUE)
+saveRDS(f3reduced, "/Users/alexgould/Desktop/STA585GeniusProject/f3red.rds")
+save(f3reduced,file ="/Users/alexgould/Desktop/STA585GeniusProject/f3red.Rdata") 
+
+#f3reduced with in-degree terms and gwesp() term did not converge in 30 iterations
+# Note: did not include out degree term because model with just out degree term
+# did not converge
+f3full <- ergm(net ~ edges + edgecov(S) + mutual + 
+             gwidegree(.5, fixed = TRUE) + 
+             gwesp(.25, fixed = TRUE, type = "OTP"),
+           control = ctrl(init = c(unname(coef(f2i)), 0), maxit = 30),
+           verbose = TRUE)
+
+saveRDS(f3full, "/Users/alexgould/Desktop/STA585GeniusProject/f3.rds")
+save(f3full, file = "/Users/alexgould/Desktop/STA585GeniusProject/f3.Rdata")
+
 ```
-*Place the exported plots in a `figures/` folder next to this file. Each chunk below only includes its figure if the file exists, so the document knits either way.*
 
 
 
-```{r figA1, out.width="100%", fig.cap="Figure A1. Sample mean of selected statistics versus the number of sampled edges (incident-edge sampling, 100 replicates per size).", eval=T}
+
+```{r figA1, out.width="100%", fig.cap="Sample mean of selected statistics versus the number of sampled edges (incident-edge sampling, 100 replicates per size).", eval=T}
 knitr::include_graphics("figures/sensitivity.png")
 ```
 
-```{r figA2, out.width="95%", fig.cap="Figure A2. MCMC diagnostics for f1.", eval=file.exists("figures/mcmc_f1.png")}
+```{r figA2, out.width="95%", fig.cap="MCMC diagnostics for f1.", eval=file.exists("figures/mcmc_f1.png")}
 knitr::include_graphics("figures/mcmc_f1.png")
 ```
 
-```{r figA3, out.width="95%", fig.cap="Figure A3. MCMC diagnostics for f2i.", eval=file.exists("figures/mcmc_f2i.png")}
+```{r figA3, out.width="95%", fig.cap="MCMC diagnostics for f2i.", eval=file.exists("figures/mcmc_f2i.png")}
 knitr::include_graphics("figures/mcmc_f2i.png")
 ```
 
-```{r figA4, out.width="95%", fig.cap="Figure A4. MCMC diagnostics for f2o (did not converge).", eval=file.exists("figures/mcmc_f2o.png")}
+```{r figA4, out.width="95%", fig.cap="MCMC diagnostics for f2o (did not converge).", eval=file.exists("figures/mcmc_f2o.png")}
 knitr::include_graphics("figures/mcmc_f2o.png")
 ```
 
-```{r figA5, out.width="95%", fig.cap="Figure A5. MCMC diagnostics for f3reduced (did not converge).", eval=file.exists("figures/mcmc_f3reduced.png")}
+```{r figA5, out.width="95%", fig.cap="MCMC diagnostics for f3reduced (did not converge).", eval=file.exists("figures/mcmc_f3reduced.png")}
 knitr::include_graphics("figures/mcmc_f3reduced.png")
 ```
 
-```{r figA6, out.width="95%", fig.cap="Figure A6. MCMC diagnostics for f3full (did not converge).", eval=file.exists("figures/mcmc_f3full.png")}
+```{r figA6, out.width="95%", fig.cap="MCMC diagnostics for f3full (did not converge).", eval=file.exists("figures/mcmc_f3full.png")}
 knitr::include_graphics("figures/mcmc_f3full.png")
 ```
 
-```{r figA7, out.width="95%", fig.cap="Figure A7. Goodness of fit for f1 (model statistics, out-degree, in-degree, edgewise shared partners).", eval=file.exists("figures/gof_f1.png")}
+```{r figA7, out.width="95%", fig.cap="Goodness of fit for f1 (model statistics, out-degree, in-degree, edgewise shared partners).", eval=file.exists("figures/gof_f1.png")}
 knitr::include_graphics("figures/gof_f1.png")
 ```
 
-```{r figA8, out.width="95%", fig.cap="Figure A8. Goodness of fit for f2i (model statistics, out-degree, in-degree, edgewise shared partners).", eval=file.exists("figures/gof_f2i.png")}
+```{r figA8, out.width="95%", fig.cap="Goodness of fit for f2i (model statistics, out-degree, in-degree, edgewise shared partners).", eval=file.exists("figures/gof_f2i.png")}
 knitr::include_graphics("figures/gof_f2i.png")
 ```
