@@ -2,10 +2,10 @@
 title: "Can Shared Genre Explain Who Follows Whom on Genius? - A Network Data Report"
 author: "Callum Magarian, Alex Gould"
 date: "`r format(Sys.Date(), '%B %d, %Y')`"
-output: pdf_document
+output:
+  pdf_document:
     number_sections: true
     fig_caption: true
-bibliography: references.bib
 ---
 
 ```{r setup, include=FALSE}
@@ -20,6 +20,7 @@ load("graphs.Rdata")
 ## Abstract
 
 
+\newpage
 
 ## Introduction and Literature Review
 
@@ -27,14 +28,180 @@ load("graphs.Rdata")
 ## Data and Descriptive Analysis
 
 
-## Methods
+
+# Methods
+
+## Network and notation
+
+We analyze the directed follower network from Genius after removing isolates, which leaves $n = 3{,}319$ users and $m = 17{,}231$ directed ties, where an edge points from the follower to the account being followed. Each user also carries a genre label, defined as the most frequent top tag among the songs that user annotated. We use this label to build a genre similarity matrix $S$, where $s_{ij} = 1$ if users $i$ and $j$ share a genre label and $s_{ij} = 0$ otherwise. Descriptive measures are defined in the Descriptive Analysis section, so here we only describe the procedures built on top of them.
+
+## Significance analysis
+
+To judge whether the network characteristics are larger or smaller than we would expect by chance, we compared the observed network to two random graph models, each with 20 simulated graphs. The first is the classical directed $G(n, m)$ model, which keeps the number of nodes and edges fixed but places edges uniformly at random. The second is a degree-preserving model, generated with edge switching, which keeps every user's exact in-degree and out-degree. Comparing against the second model separates what comes from degree heterogeneity alone from what is left over.
+
+On every simulated graph we recomputed the standard deviation of in- and out-degree, maximum in- and out-degree, global transitivity, mean local clustering, the number of nodes with undefined local clustering, and degree assortativity. For each statistic $T$ we report the observed value, the simulation mean, and a two-sided Monte Carlo p-value
+$$p = \frac{\#\{b : |T_b - \bar{T}| \ge |T_{obs} - \bar{T}|\} + 1}{B + 1},$$
+with $B = 20$. With 20 simulations the smallest attainable p-value is $1/21 \approx 0.048$, so this is a coarse test and we read it alongside the raw gaps between observed and simulated values.
+
+For community structure we ran Infomap (10 trials) on the non-isolated part of each simulated graph and compared the number of communities, the size of the largest community, and directed modularity to the same quantities from the observed network. For genre assortativity we shuffled the genre labels across users 20 times, holding the edges fixed, and compared the observed nominal assortativity to this permutation distribution.
+
+## Sampling analysis
+
+We used incident-edge sampling, in which a fixed number of edges is drawn uniformly at random without replacement and the subgraph consists of those edges and their endpoints. We chose it because it always returns a graph with no isolates, which matches the isolate-free network we analyzed. For the main comparison we drew 2,000 edges and repeated the sampling 500 times. For each sampled subgraph we computed the average degree, density, global and mean local clustering, the number of undefined local clustering values, degree assortativity, the number of Infomap communities, and the maximum in- and out-degree, which we use as our centrality summary. We report the mean of each statistic across samples with a 95% confidence interval of the form $\bar{x} \pm 1.96\, s/\sqrt{500}$, and compare it to the full-network value.
+
+To study sensitivity to sample size, we repeated the analysis with 500, 1,000, 2,000, 4,000, and 8,000 sampled edges, using 100 replicates for each size, and plotted the mean of each statistic against the number of sampled edges.
+
+## ERGM analysis
+
+We converted the igraph network to a statnet network object and modeled the probability of a tie from $i$ to $j$ with an exponential random graph model,
+$$P(Y = y) = \frac{1}{\kappa(\theta)} \exp\{\theta^\top g(y)\},$$
+so that the conditional log-odds of a single tie is $\theta^\top \delta_{ij}(y)$, where $\delta_{ij}(y)$ is the change in $g(y)$ when the tie is added. We built the model up in stages, with terms chosen to reflect the structure we saw in the descriptive analysis.
+
+- **f0:** `edges` + `edgecov(S)`. This is the baseline density plus a genre similarity effect. It is dyad-independent and was fit by standard maximum likelihood.
+- **f1:** f0 + `mutual`, to capture reciprocity.
+- **f2i / f2o:** f1 + `gwidegree(0.5, fixed = TRUE)` (f2i) or `gwodegree(0.5, fixed = TRUE)` (f2o), which are geometrically weighted degree terms meant to capture popularity (in-degree) and out-degree centralization. We fit the in- and out-degree terms separately after a model with both did not finish in 81 iterations over roughly 10 hours.
+- **f3reduced / f3full:** f1 (and f2i for f3full) + `gwesp(0.25, fixed = TRUE, type = "OTP")`, to capture transitive closure.
+
+Models containing dyad-dependent terms were fit by MCMC maximum likelihood, with a burn-in of 50,000, an interval of 5,000, a sample size of 5,000, Hummel termination, and four parallel chains. Each model was initialized at the coefficients of the nearest simpler model. We capped the iterations at 40, and at 30 for models with a `gwesp` term, because those runs sometimes sat on a single iteration for hours. We judged convergence using trace and density plots of the sampled statistics from `mcmc.diagnostics`, and we judged fit using goodness-of-fit simulations (50 networks) on in-degree, out-degree, and edgewise shared partners, along with the model statistics themselves.
+
+# Results
+
+## Significance analysis
+
+Table 1 compares the observed network to the two random graph models. Mean degree and density are fixed by construction under both models, so we do not test them. The observed network departs strongly from the classical $G(n,m)$ model on every statistic we tested. Hubs are far more extreme: the largest in-degree is 285 against about 15 under the null, and the largest out-degree is 891 against about 15. Clustering is also much higher than chance. Global transitivity is 0.076 against 0.003, and mean local clustering is 0.351 against 0.003. Degree assortativity is $-0.198$ against a null value of essentially zero. Every comparison gives $p = 0.048$, the smallest value 20 simulations can produce. The z-scores are enormous because the null standard deviations are tiny, so we place more weight on the size of these gaps than on the z-scores themselves.
+
+```{r table1}
+t1 <- data.frame(
+  Statistic = c("SD of in-degree", "SD of out-degree", "Max in-degree",
+                "Max out-degree", "Global clustering", "Mean local clustering",
+                "Undefined local clustering (nodes)", "Degree assortativity"),
+  Observed = c("14.18", "25.12", "285", "891", "0.0763", "0.3508", "1,403", "-0.1983"),
+  GNM = c("2.28", "2.28", "15.2", "14.9", "0.0032", "0.0032", "1.2", "0.0003"),
+  p1 = rep("0.048", 8),
+  DP = c("fixed", "fixed", "fixed", "fixed", "0.0723", "0.2900", "1,199", "-0.1951"),
+  p2 = c("--", "--", "--", "--", "0.048", "0.048", "0.048", "0.095")
+)
+names(t1) <- c("Statistic", "Observed", "G(n,m) mean", "p", "Degree-preserving mean", "p")
+knitr::kable(t1, booktabs = TRUE, align = "lrrrrr",
+             caption = "Observed network characteristics compared to 20 simulated graphs from each null model.")
+```
+
+The degree-preserving model shows how much of this is explained by the degree sequence alone. By construction it reproduces the degree spread and the hubs. It also reproduces most of the disassortativity: the simulated assortativity is $-0.195$ against the observed $-0.198$, and this difference is not significant at the 0.05 level ($p = 0.095$). Disassortative mixing therefore appears to be largely a consequence of the degree distribution, with a few very high-degree accounts connected to many low-degree ones. Clustering is a different story. Observed global clustering (0.076) and mean local clustering (0.351) both sit above their degree-preserving counterparts (0.072 and 0.290), and the number of nodes with undefined local clustering is higher as well (1,403 against about 1,199). The gap in global clustering is small in absolute terms, but it is many null standard deviations wide, which suggests that triangle formation is a modest effect beyond what degrees imply.
+
+Community structure shows the clearest departure from both null models (Table 2). Infomap finds 389 communities in the observed network, with a largest community of 689 users and a directed modularity of 0.337. Under $G(n,m)$ the largest community has only 19 to 27 users and modularity sits near 0.18. Preserving degrees raises the null largest community to about 293 users, which makes sense since hubs pull users together, but modularity drops to about 0.17. The observed modularity is roughly double the null value under both models, so degree heterogeneity alone does not produce the communities we see. The number of communities is only somewhat higher than the null counts, so it is the size and cohesion of the largest communities, not their number, that stands out.
+
+```{r table2}
+t2 <- data.frame(
+  Statistic = c("Number of communities", "Largest community", "Modularity"),
+  Observed = c("389", "689", "0.337"),
+  GNM = c("338.7 (322--348)", "22.2 (19--27)", "0.184 (0.183--0.187)"),
+  DP = c("345.3 (323--375)", "293.2 (167--420)", "0.170 (0.169--0.173)")
+)
+names(t2) <- c("Statistic", "Observed", "G(n,m): mean (range)", "Degree-preserving: mean (range)")
+knitr::kable(t2, booktabs = TRUE, align = "lrrr",
+             caption = "Infomap community structure in the observed network and in 20 simulated graphs from each null model.")
+```
+
+Genre also shows a modest link to structure. Observed nominal assortativity by genre is 0.061, compared to a permutation mean of $-0.002$ (SD 0.004), which is about 16 permutation standard deviations above the mean. The normalized mutual information between the Infomap partition and genre is 0.277. Users do slightly prefer to follow users with the same dominant genre, and communities overlap somewhat with genre, but genre is not the main driver of community membership.
+
+## Sampling analysis
+
+Table 3 summarizes the 500 incident-edge samples of 2,000 edges each. A typical sample contains about 1,230 users. The confidence intervals are extremely narrow, which just reflects the large number of replicates, and every full-network value falls outside its interval. Sampling therefore produces a systematic bias, not just noise.
+
+The bias is largest for the features that depend on seeing a node's whole neighborhood. Hubs are severely understated: the mean maximum in-degree is 35.4 against 285 in the full network, and the mean maximum out-degree is 102.9 against 891. Clustering is the most affected. Mean global clustering is 0.014 against 0.076, and mean local clustering is 0.048 against 0.351, because a triangle needs all three of its edges to land in the sample, which is unlikely when only about 12% of the edges are drawn. The spread of the degree distribution is also understated, with standard deviations of 2.6 (in) and 4.7 (out) against 14.2 and 25.1. Mean degree (1.59 against 5.19) is lower because sampled users only keep the sampled fraction of their ties. The number of undefined local clustering values and the number of communities (223 against 389) should be read with care, since they are counts that scale with the number of nodes, and a sample contains far fewer nodes than the 3,319 in the full network.
+
+Degree assortativity is the exception. Its sample mean of $-0.191$ is close to the full-network value of $-0.198$. The interval still does not contain the full value, so it is not perfectly unbiased, but it is by far the most stable of the statistics we tracked.
+
+```{r table3}
+t3 <- data.frame(
+  Statistic = c("Mean degree", "Density", "SD of in-degree", "SD of out-degree",
+                "Max in-degree", "Max out-degree", "Global clustering",
+                "Mean local clustering", "Undefined local clustering (nodes)",
+                "Degree assortativity", "Number of communities"),
+  Mean = c("1.589", "0.0013", "2.637", "4.707", "35.41", "102.87", "0.0143",
+           "0.0482", "676.9", "-0.1906", "223.4"),
+  CI = c("(1.587, 1.592)", "(0.0013, 0.0013)", "(2.629, 2.645)", "(4.691, 4.724)",
+         "(35.04, 35.78)", "(102.07, 103.67)", "(0.0141, 0.0144)", "(0.0475, 0.0489)",
+         "(675.0, 678.8)", "(-0.1917, -0.1895)", "(222.6, 224.3)"),
+  Full = c("5.192", "0.0016", "14.18", "25.12", "285", "891", "0.0763", "0.3508",
+           "1,403", "-0.1983", "389")
+)
+names(t3) <- c("Statistic", "Sample mean", "95% CI", "Full network")
+knitr::kable(t3, booktabs = TRUE, align = "lrrr",
+             caption = "Incident-edge sampling (2,000 edges, 500 replicates): sample means and 95% confidence intervals compared to the full network.")
+```
+
+Figure A1 in the Appendix shows how the sample means change with the number of sampled edges. Mean degree, global clustering, and maximum in-degree all increase roughly linearly with the number of edges, and all remain below the full-network values even at 8,000 sampled edges (about 46% of the edges). These statistics are therefore tied closely to the sampling fraction, and a sample would need to be much larger than ours before it matched the full network. The number of communities also rises steadily but with a flattening slope. Degree assortativity behaves differently. It moves from about $-0.165$ at 500 edges to roughly $-0.195$ at 8,000, converging to the full-network value as the sample grows. Density is not monotone in the sample size, falling from its value at 500 edges and rising again at 8,000, and it stays in a narrow band near the full-network value, so it tells us little about sampling bias. Overall, incident-edge sampling preserves the sign and rough size of degree mixing but understates hubs and clustering, and conclusions about the latter two should not be drawn from small samples.
+
+## ERGM analysis
+
+We fit six models in total, and three of them converged within the iteration cap: f0, f1, and f2i. The remaining three (f2o, f3reduced, and f3full) did not converge, so we do not interpret their coefficients. Table 4 gives the estimates and odds ratios for the converged models.
+
+```{r table4}
+t4 <- data.frame(
+  Term = c("edges", "edgecov(S)", "mutual", "gwidegree(0.5)"),
+  f0 = c("-6.823", "0.764 (2.15)", "--", "--"),
+  f1 = c("-7.188", "0.559 (1.75)", "6.378 (589)", "--"),
+  f2i = c("-6.584", "0.215 (1.24)", "6.389 (595)", "-4.425 (0.012)")
+)
+knitr::kable(t4, booktabs = TRUE, align = "lrrr",
+             caption = "Estimates (odds ratios in parentheses) for the converged ERGMs.")
+```
+
+In f0, the edges coefficient of $-6.823$ gives a baseline tie probability of about 0.11% for a pair with different genre labels ($S = 0$), which reflects how sparse the network is. The genre coefficient of 0.764 (standard error 0.015) has an odds ratio of about 2.15, so sharing a genre roughly doubles the odds of a tie. For a pair with $S = 1$ the log-odds are $-6.059$, a probability of about 0.23%, which is twice the baseline but still very small. Both terms are highly significant.
+
+Adding reciprocity in f1 changes the picture. The mutual coefficient of 6.378 corresponds to an odds ratio of about 589, so a tie is far more likely when the reverse tie already exists. For a pair with different genres, the tie probability rises from about 0.08% to about 31% when the reverse tie is present. The genre coefficient falls from 0.764 to 0.559 (odds ratio 1.75), so part of the genre effect in f0 was really reciprocity, although genre similarity still raises the odds of a tie.
+
+In f2i, the in-degree term pulls the genre coefficient down again to 0.215 (odds ratio 1.24), while reciprocity is essentially unchanged at 6.389. The `gwidegree` coefficient of $-4.425$ means that ties are much less likely to go to accounts with few followers. When an account with in-degree $k$ gains a follower, the change in this statistic is $(1 - e^{-0.5})^k \approx 0.393^k$, which equals 1 for an account with no followers and shrinks toward zero as followers accumulate. For an account with no followers, the odds of a tie are therefore multiplied by $e^{-4.425} \approx 0.012$ relative to an already-popular account. The edges coefficient of $-6.584$ is the baseline for a tie into a popular account, and for an account with no followers it becomes $-11.009$, a probability of about 0.0017%. This points to a strong popularity effect, in which a small number of accounts attract most of the followers, consistent with the hubs we found in the descriptive and significance analyses. Because f2i is the most complete model that converged, we treat it as our final model.
+
+We also attempted a transitivity term (`gwesp`), since the significance analysis suggested clustering beyond what degrees imply. Neither f3reduced nor f3full converged, and the non-convergence shows up clearly in the diagnostics. For f3full, the sampled statistics drift in straight lines with almost no mixing, and the densities are multimodal (Appendix Figure A6). The `gwesp` coefficient was positive in both runs (about 1.07 and 1.26), but with chains in this state we cannot use it as evidence of transitivity. The out-degree model f2o also failed, with sampled statistics that drifted steadily and a `gwodegree` statistic that stayed flat (Appendix Figure A4).
+
+For the converged models, the MCMC diagnostics are shown in Appendix Figures A2 and A3. In f1, the trace plots for `edges` and `edgecov(S)` mix reasonably well and the densities are roughly symmetric and unimodal, while `mutual` mixes less well. In f2i the mixing is weaker, and one chain drifts away from the others in each of the four statistics, which suggests that even this model is only approximately converged and that its standard errors and coefficients should be read with some caution.
+
+Goodness of fit is poor for both converged models (Appendix Figures A7 and A8). In f1 and f2i the observed model statistics fall in the extreme tail of the simulated distributions. The observed in-degree and edgewise shared partner distributions also differ clearly from the simulated ones: the data have a large share of accounts with one or no followers and a long right tail, while the simulated networks are more concentrated at moderate degrees. Edges that close many triangles are also rarer in the simulations than in the data. Adding the in-degree term in f2i did not noticeably improve any of these plots. Taken together, the converged models capture the main drivers of ties (reciprocity, popularity, and a small genre effect) but not the full degree distribution or the amount of transitive closure, which is the main limitation of our ERGM analysis.
 
 
-## Results
+## Conclusions, Limitations, and Future Research Directions
 
 
-## Conclusions and Future Research
 
 
 ## Appendix
+```{r code-placeholder, echo=TRUE, eval=FALSE}
+# Paste the code for the significance, sampling, and ERGM analyses here.
+```
+*Place the exported plots in a `figures/` folder next to this file. Each chunk below only includes its figure if the file exists, so the document knits either way.*
 
+
+
+```{r figA1, out.width="100%", fig.cap="Figure A1. Sample mean of selected statistics versus the number of sampled edges (incident-edge sampling, 100 replicates per size).", eval=T}
+knitr::include_graphics("figures/sensitivity.png")
+```
+
+```{r figA2, out.width="95%", fig.cap="Figure A2. MCMC diagnostics for f1.", eval=file.exists("figures/mcmc_f1.png")}
+knitr::include_graphics("figures/mcmc_f1.png")
+```
+
+```{r figA3, out.width="95%", fig.cap="Figure A3. MCMC diagnostics for f2i.", eval=file.exists("figures/mcmc_f2i.png")}
+knitr::include_graphics("figures/mcmc_f2i.png")
+```
+
+```{r figA4, out.width="95%", fig.cap="Figure A4. MCMC diagnostics for f2o (did not converge).", eval=file.exists("figures/mcmc_f2o.png")}
+knitr::include_graphics("figures/mcmc_f2o.png")
+```
+
+```{r figA5, out.width="95%", fig.cap="Figure A5. MCMC diagnostics for f3reduced (did not converge).", eval=file.exists("figures/mcmc_f3reduced.png")}
+knitr::include_graphics("figures/mcmc_f3reduced.png")
+```
+
+```{r figA6, out.width="95%", fig.cap="Figure A6. MCMC diagnostics for f3full (did not converge).", eval=file.exists("figures/mcmc_f3full.png")}
+knitr::include_graphics("figures/mcmc_f3full.png")
+```
+
+```{r figA7, out.width="95%", fig.cap="Figure A7. Goodness of fit for f1 (model statistics, out-degree, in-degree, edgewise shared partners).", eval=file.exists("figures/gof_f1.png")}
+knitr::include_graphics("figures/gof_f1.png")
+```
+
+```{r figA8, out.width="95%", fig.cap="Figure A8. Goodness of fit for f2i (model statistics, out-degree, in-degree, edgewise shared partners).", eval=file.exists("figures/gof_f2i.png")}
+knitr::include_graphics("figures/gof_f2i.png")
+```
