@@ -6,7 +6,7 @@ output:
   bookdown::pdf_document2:
     number_sections: true
     toc: false
-    bibliography: references.bib
+bibliography: references.bib
 ---
 
 ```{r setup, include=FALSE}
@@ -39,7 +39,7 @@ Homophily is the tendency of people who are similar to form ties at a higher rat
 
 ## Genius and Crowdsourced Platforms
 
-Genius is a crowdsourced platform where users can transcribe song lyrics and annotate them with interpretations [@lim2020genius]. It began as Rap Genius in 2009 and focused on rap lyrics, but has since grown to cover many genres. Lim and Benson argued that Genius differs from other crowdsourced sites, such as Quora and Wikipedia, because annotations attach to lyric segments within a song and do not answer a single collective prompt. They found that expertise, measured by the platform's IQ score, follows a U shape over the life of a song. Experienced users contributed early and late, and less experienced users contributed in between. This contrasts with the pattern reported for Stack Overflow, where users with higher reputation answer questions first [@anderson2012discovering]. Contributions on the platform are heavy-tailed, so a small number of users account for much of the activity. Lim and Benson collected a follower network of 782,432 users and 1,777,351 follows and reported that users with higher PageRank or in-degree on average had higher IQ and more annotations. Their analysis use the network as to predict expertise, but they did not seek what leads users to follow one another. Our report addresses that question using the annotation history of each user.
+Genius is a crowdsourced platform where users can transcribe song lyrics and annotate them with interpretations [@lim2020genius]. It began as Rap Genius in 2009 and focused on rap lyrics, but has since grown to cover many genres. Lim and Benson argued that Genius differs from other crowdsourced sites, such as Quora and Wikipedia, because annotations attach to lyric segments within a song and do not answer a single collective prompt. They found that expertise, measured by the platform's IQ score, follows a U shape over the life of a song. Experienced users contributed early and late, and less experienced users contributed in between. This contrasts with the pattern reported for Stack Overflow, where users with higher reputation answer questions first [@anderson2012discovering]. Contributions on the platform are heavy-tailed, so a small number of users account for much of the activity. Lim and Benson collected a follower network of 782,432 users and 1,777,351 follows and reported that users with higher PageRank or in-degree, on average, had higher IQ and more annotations. Their analysis use the network as to predict expertise, but they did not ask what leads users to follow one another. Our report addresses that question using the annotation history of each user.
 
 ## Network methods
 
@@ -51,9 +51,19 @@ We used three families of network methods. The first was descriptive. Characteri
 
 The Genius data is derived from a crawl of Genius.com, conducted by researchers between September 2019 and January 2020. The follower file was combined with the user, annotation and song files to build a directed network where each node represents a user that has at least annotated a song. Each edge points from a follower to an account that it follows forming a directed network. After joining these sources, the study group contained 9,121 users with 17,231 ties. Since 5,802 of the users had no ties to other users in the group, we decided to remove them which left 3,319 users with an equal 17,231 ties.
 
+```{r comm-numbers, include=FALSE}
+mem <- readRDS("membership.rds")
+sz  <- sort(table(mem), decreasing = TRUE)
+n_comm <- length(sz); top3 <- sum(sz[1:3])
+share_le5 <- round(100 * mean(sz <= 5))
+mod_dir <- round(modularity(g, as.integer(mem), directed = TRUE), 2)
+```
+
 ## Network measures
 
-Let $A$ be the adjacency matrix, with $A_{ij} = 1$ if user $i$ follows user $j$. The out-degree of user $i$ is $d_i^{out} = \sum_j A_{ij}$ and the in-degree is $d_i^{in} = \sum_j A_{ji}$, so out-degree counts the accounts a user follows and in-degree counts a user's followers. Both degree distributions are strongly right-skewed (Figure \@ref(fig:fig-degree)). Comparing the log-log axes, the in-degree ranges from 1-285 while the out-degree ranges from 1-891. Both curves bend downward as degree increases instead of following a straight line, so we describe the distributions as heavy-tailed. Users with a degree of 0 were omitted since zero cannot appear on a log axis. Most users have a small number of ties inside the network, while a few accounts hold many. The mean in and out-degree are both `r round(mean(degree(g, mode="in")), 2)`, since every tie is counted once in each direction. However, the standard deviations are `r round(sd(degree(g, mode="in")), 2)` for in-degree and `r round(sd(degree(g, mode="out")), 2)` for out-degree.
+Let $A$ be the adjacency matrix, with $A_{ij} = 1$ if user $i$ follows user $j$. The out-degree of user $i$ is $d_i^{out} = \sum_j A_{ij}$ and the in-degree is $d_i^{in} = \sum_j A_{ji}$, so out-degree counts the accounts a user follows and in-degree counts a user's followers. Both degree distributions are strongly right-skewed (Figure \@ref(fig:fig-degree)). Comparing the log-log axes, the in-degree ranges from 1-285 while the out-degree ranges from 1-891. Both curves bend downward as degree increases instead of following a straight line, so we describe the distributions as heavy-tailed. Users with a degree of 0 were omitted since zero cannot appear on a log axis. 
+
+Most users have a small number of ties inside the network, while a few accounts hold many. Because in-degree counts a user's followers and out-degree counts the accounts a user follows, we treated the two degrees as our centrality measures. The most-followed account, ScopeY, has the maximum in-degree of 285, while the maximum out-degree is 891. The mean in and out-degree are both `r round(mean(degree(g, mode="in")), 2)`, since every tie is counted once in each direction. However, the standard deviations are `r round(sd(degree(g, mode="in")), 2)` for in-degree and `r round(sd(degree(g, mode="out")), 2)` for out-degree.
 
 Overall, the network is sparse. Its density, the share of possible directed ties that are present, is $m / (n(n-1))$, which equals 0.0016, or 0.16%. The neighborhood around the most-followed user is much denser than the network as a whole, at about 4.05%, so ties are concentrated around a few accounts. Global transitivity is the share of connected triples that close into triangles, and it is about 0.076. Local clustering is the same quantity computed around each user. Where it is defined, it averages about 0.35. It is undefined for 1,403 users who have fewer than two neighbors.
 
@@ -115,15 +125,6 @@ knitr::include_graphics("figures/fig_degree.png")
 ## Visualization
 
 We used two views of the network to compare genre and ties. The first looks at the neighborhood of the most-followed user, and the second looks at the largest Infomap communities. Both are descriptive, so we use them to see structure and not to test the genre hypothesis.
-
-```{r comm-numbers, include=FALSE}
-mem <- readRDS("membership.rds")
-sz  <- sort(table(mem), decreasing = TRUE)
-n_comm <- length(sz); top3 <- sum(sz[1:3])
-share_le5 <- round(100 * mean(sz <= 5))
-mod_dir <- round(modularity(g, as.integer(mem), directed = TRUE), 2)
-```
-
 
 ```{r fig-hub, fig.cap="Neighbors of ScopeY, the most-followed user, grouped by genre. Dark lines link users with the same genre.", out.width="60%", fig.pos="H", eval=file.exists("figures/fig_ego.png")}
 knitr::include_graphics("figures/fig_ego.png")
@@ -318,7 +319,7 @@ Promising results were found in our Descriptive Analysis, significance analysis,
 
 # References
 
-
+<div id="refs"></div>
 
 \newpage
 
