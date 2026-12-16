@@ -20,6 +20,7 @@ load("graphs.Rdata")
 
 \abstract
 
+Genius is a crowdsourced platform where users can annotate song lyrics and follow other accounts. Using data derived from Genius, we explored whether users who share the same most frequently annotated song tag, or genre label, are more likely to follow each other. Using a directed follower network of 3,319 users and 17,231 ties, we described the network, compared it with two random-graph models, examined how incident-edge sampling distorts its features, and fit exponential random graph models (ERGMs) that added genre similarity to terms for reciprocity and popularity. The network was sparse and had heavy-tailed degrees, with a few very popular accounts and stronger community structure than either random-graph model produced. Genre showed a weak positive association with ties. In the ERGMs, sharing a genre label raised the odds of a tie by a factor of 2.15 in the baseline model, 1.75 after adding reciprocity, and 1.24 after adding in-degree popularity. Sampling generally understated hubs and clustering. Only three of the six ERGMs converged, and the fitted models did not adequately reproduce the degree distribution or transitivity. Ultimately, our results suggest a modest genre effect that diminishes once reciprocity and popularity are accounted for, and they do not show that genre causes users to follow one another.
 
 \newpage
 
