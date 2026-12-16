@@ -50,7 +50,7 @@ We used three families of network methods. The first was descriptive. Characteri
 
 ## Data
 
-The Genius data is derived from a crawl of Genius.com, conducted by researchers between September 2019 and January 2020. The follower file was combined with the user, annotation and song files to build a directed network where each node represents a user that has at least annotated a song. Each edge points from a follower to an account that it follows forming a directed network. After joining these sources, the study group contained 9,121 users with 17,231 ties. Since 5,802 of the users had no ties to other users in the group, we decided to remove them which left 3,319 users with an equal 17,231 ties.
+The Genius data is derived from a crawl of Genius.com, conducted by researchers between September 2019 and January 2020. The follower file was combined with the user, annotation and song files to build a directed network where each node represents a user that has at least annotated a song. Each edge points from a follower to an account that it follows forming a directed network. After joining these sources, the study group contained 9,121 users with 17,231 ties. Since 5,802 of the users had no ties to other users in the group, we decided to remove them, which left 3,319 users with an equal 17,231 ties.
 
 ```{r comm-numbers, include=FALSE}
 mem <- readRDS("membership.rds")
@@ -66,7 +66,7 @@ Let $A$ be the adjacency matrix, with $A_{ij} = 1$ if user $i$ follows user $j$.
 
 Most users have a small number of ties inside the network, while a few accounts hold many. Because in-degree counts a user's followers and out-degree counts the accounts a user follows, we treated the two degrees as our centrality measures. The most-followed account, ScopeY, has the maximum in-degree of 285, while the maximum out-degree is 891. The mean in and out-degree are both `r round(mean(degree(g, mode="in")), 2)`, since every tie is counted once in each direction. However, the standard deviations are `r round(sd(degree(g, mode="in")), 2)` for in-degree and `r round(sd(degree(g, mode="out")), 2)` for out-degree.
 
-Overall, the network is sparse. Its density, the share of possible directed ties that are present, is $m / (n(n-1))$, which equals 0.0016, or 0.16%. The neighborhood around the most-followed user is much denser than the network as a whole, at about 4.05%, so ties are concentrated around a few accounts. Global transitivity is the share of connected triples that close into triangles, and it is about 0.076. Local clustering is the same quantity computed around each user. Where it is defined, it averages about 0.35. It is undefined for 1,403 users who have fewer than two neighbors.
+Overall, the network is sparse. Its density, the share of possible directed ties that are present, is $m / (n(n-1))$, which equals 0.0016, or 0.16%. The neighborhood around the most-followed user is much denser than the network as a whole, at about 4.05%, so ties are concentrated around a few accounts. Global transitivity is the share of connected triples that close into triangles, and it is about 0.076. Local clustering is the same quantity computed around each user. Where it is defined, it averages about 0.351. It is undefined for 1,403 users who have fewer than two neighbors.
 
 Degree assortativity is the correlation, across ties, between the out-degree of the follower and the in-degree of the followed user. It is -0.198, which indicates that users who follow many accounts tend to follow accounts with few followers. For the genre label, we used nominal assortativity,
 $$r = \frac{\sum_c e_{cc} - \sum_c a_c b_c}{1 - \sum_c a_c b_c},$$
@@ -157,6 +157,11 @@ r4      <- round(num(ct$Ratio), 2)
 c2_obs  <- round(100 * ct$Observed.same.genre.share[2])
 c2_exp  <- round(100 * ct$Shuffled..chance.[2])
 c4_ties <- ct$Ties[4]
+largest <- max(sz)
+mod3    <- sprintf("%.3f", modularity(g, as.integer(mem), directed = TRUE))
+nmi     <- sprintf("%.3f", igraph::compare(as.integer(mem),
+                 as.integer(factor(V(g)$tag)), method = "nmi"))
+
 ```
 
 ```{r tab-comm, echo=FALSE}
@@ -218,9 +223,9 @@ Models containing dyad-dependent terms were fit by MCMC maximum likelihood, with
 
 ## Significance analysis
 
-Table 1 compares the observed network to the two random graph models. Mean degree and density are fixed by construction under both models, so we do not test them. The observed network departs strongly from the classical $G(n,m)$ model on every statistic we tested. Hubs are far more extreme: the largest in-degree is 285 against about 15 under the null, and the largest out-degree is 891 against about 15. Clustering is also much higher than chance. Global transitivity is 0.076 against 0.003, and mean local clustering is 0.351 against 0.003. Degree assortativity is $-0.198$ against a null value of essentially zero. Every comparison gives $p = 0.048$, the smallest value 20 simulations can produce. The z-scores are enormous because the null standard deviations are tiny, so we place more weight on the size of these gaps than on the z-scores themselves.
+Table 2 compares the observed network to the two random graph models. Mean degree and density are fixed by construction under both models, so we do not test them. The observed network departs strongly from the classical $G(n,m)$ model on every statistic we tested. Hubs are far more extreme: the largest in-degree is 285 against about 15 under the null, and the largest out-degree is 891 against about 15. Clustering is also much higher than chance. Global transitivity is 0.076 against 0.003, and mean local clustering is 0.351 against 0.003. Degree assortativity is $-0.198$ against a null value of essentially zero. Every comparison gives $p = 0.048$, the smallest value 20 simulations can produce. The z-scores are enormous because the null standard deviations are tiny, so we place more weight on the size of these gaps than on the z-scores themselves.
 
-```{r table1}
+```{r table2}
 library(knitr)
 library(kableExtra)
 t1 <- data.frame(
@@ -240,12 +245,12 @@ knitr::kable(t1, booktabs = TRUE, align = "lrrrrr",
 
 The degree-preserving model shows how much of this is explained by the degree sequence alone. By construction it reproduces the degree spread and the hubs. It also reproduces most of the disassortativity: the simulated assortativity is $-0.195$ against the observed $-0.198$, and this difference is not significant at the 0.05 level ($p = 0.095$). Disassortative mixing therefore appears to be largely a consequence of the degree distribution, with a few very high-degree accounts connected to many low-degree ones. Clustering is a different story. Observed global clustering (0.076) and mean local clustering (0.351) both sit above their degree-preserving counterparts (0.072 and 0.290), and the number of nodes with undefined local clustering is higher as well (1,403 against about 1,199). The gap in global clustering is small in absolute terms, but it is many null standard deviations wide, which suggests that triangle formation is a modest effect beyond what degrees imply.
 
-Community structure shows the clearest departure from both null models (Table 2). Infomap finds 389 communities in the observed network, with a largest community of 689 users and a directed modularity of 0.337. Under $G(n,m)$ the largest community has only 19 to 27 users and modularity sits near 0.18. Preserving degrees is higher at 55% the null largest community to about 293 users, which makes sense since hubs pull users together, but modularity drops to about 0.17. The observed modularity is roughly double the null value under both models, so degree heterogeneity alone does not produce the communities we see. The number of communities is only somewhat higher than the null counts, so it is the size and cohesion of the largest communities, not their number, that stands out.
+Community structure shows the clearest departure from both null models (Table \@ref(tab:table3)). Infomap finds `r n_comm` communities in the observed network, with a largest community of `r largest` users and a directed modularity of `r mod3`. Under $G(n,m)$ the largest community has only 19 to 27 users and modularity sits near 0.18. Preserving degrees raises the null largest community to about 293 users, which makes sense since hubs pull users together, but modularity drops to about 0.17. The observed modularity is roughly double the null value under both models, so degree heterogeneity alone does not produce the communities we see. The number of communities is only somewhat higher than the null counts, so it is the size and cohesion of the largest communities, not their number, that stands out.
 
-```{r table2}
+```{r table3}
 t2 <- data.frame(
   Statistic = c("Number of communities", "Largest community", "Modularity"),
-  Observed = c("389", "689", "0.337"),
+  Observed = c(as.character(n_comm), as.character(largest), mod3),
   GNM = c("338.7 (322--348)", "22.2 (19--27)", "0.184 (0.183--0.187)"),
   DP = c("345.3 (323--375)", "293.2 (167--420)", "0.170 (0.169--0.173)")
 )
@@ -258,13 +263,13 @@ Genre also shows a modest link to structure. Observed nominal assortativity by g
 
 ## Sampling analysis
 
-Table 3 summarizes the 500 incident-edge samples of 2,000 edges each. A typical sample contains about 1,230 users. The confidence intervals are extremely narrow, which just reflects the large number of replicates, and every full-network value falls outside its interval. Sampling therefore produces a systematic bias, not just noise.
+Table 4 summarizes the 500 incident-edge samples of 2,000 edges each. A typical sample contains about 1,230 users. The confidence intervals are extremely narrow, which just reflects the large number of replicates, and every full-network value falls outside its interval. Sampling therefore produces a systematic bias, not just noise.
 
-The bias is largest for the features that depend on seeing a node's whole neighborhood. Hubs are severely understated: the mean maximum in-degree is 35.4 against 285 in the full network, and the mean maximum out-degree is 102.9 against 891. Clustering is the most affected. Mean global clustering is 0.014 against 0.076, and mean local clustering is 0.048 against 0.351, because a triangle needs all three of its edges to land in the sample, which is unlikely when only about 12% of the edges are drawn. The spread of the degree distribution is also understated, with standard deviations of 2.6 (in) and 4.7 (out) against 14.2 and 25.1. Mean degree (1.59 against 5.19) is lower because sampled users only keep the sampled fraction of their ties. The number of undefined local clustering values and the number of communities (223 against 389) should be read with care, since they are counts that scale with the number of nodes, and a sample contains far fewer nodes than the 3,319 in the full network.
+The bias is largest for the features that depend on seeing a node's whole neighborhood. Hubs are severely understated: the mean maximum in-degree is 35.4 against 285 in the full network, and the mean maximum out-degree is 102.9 against 891. Clustering is the most affected. Mean global clustering is 0.014 against 0.076, and mean local clustering is 0.048 against 0.351, because a triangle needs all three of its edges to land in the sample, which is unlikely when only about 12% of the edges are drawn. The spread of the degree distribution is also understated, with standard deviations of 2.6 (in) and 4.7 (out) against 14.2 and 25.1. Mean degree (1.59 against 5.19) is lower because sampled users only keep the sampled fraction of their ties. The number of undefined local clustering values and the number of communities (223 against `r n_comm`) should be read with care since they are counts that scale with the number of nodes, and a sample contains far fewer nodes than the 3,319 in the full network.
 
 Degree assortativity is the exception. Its sample mean of $-0.191$ is close to the full-network value of $-0.198$. The interval still does not contain the full value, so it is not perfectly unbiased, but it is by far the most stable of the statistics we tracked.
 
-```{r table3}
+```{r table4}
 t3 <- data.frame(
   Statistic = c("Mean degree", "Density", "SD of in-degree", "SD of out-degree",
                 "Max in-degree", "Max out-degree", "Global clustering",
@@ -275,8 +280,8 @@ t3 <- data.frame(
   CI = c("(1.587, 1.592)", "(0.0013, 0.0013)", "(2.629, 2.645)", "(4.691, 4.724)",
          "(35.04, 35.78)", "(102.07, 103.67)", "(0.0141, 0.0144)", "(0.0475, 0.0489)",
          "(675.0, 678.8)", "(-0.1917, -0.1895)", "(222.6, 224.3)"),
-  Full = c("5.192", "0.0016", "14.18", "25.12", "285", "891", "0.0763", "0.3508",
-           "1,403", "-0.1983", "389")
+  Full = c("5.192", "0.0016", "14.18", "25.12", "285", "891",
+         "0.0763", "0.3508", "1,403", "-0.1983", as.character(n_comm))
 )
 names(t3) <- c("Statistic", "Sample mean", "95% CI", "Full network")
 knitr::kable(t3, booktabs = TRUE, align = "lrrr",
@@ -287,9 +292,9 @@ Figure \@ref(fig:figA1) in the Appendix shows how the sample means change with t
 
 ## ERGM analysis
 
-We fit six models in total, and three of them converged within the iteration cap: f0, f1, and f2i. The remaining three (f2o, f3reduced, and f3full) did not converge, so we do not interpret their coefficients. Table 4 gives the estimates and odds ratios for the converged models.
+We fit six models in total, and three of them converged within the iteration cap: f0, f1, and f2i. The remaining three (f2o, f3reduced, and f3full) did not converge, so we do not interpret their coefficients. Table 5 gives the estimates and odds ratios for the converged models.
 
-```{r table4}
+```{r table5}
 t4 <- data.frame(
   Term = c("edges", "edgecov(S)", "mutual", "gwidegree(0.5)"),
   f0 = c("-6.823", "0.764 (2.15)", "--", "--"),
@@ -315,7 +320,7 @@ Goodness of fit is poor for both converged models (Appendix Figures \@ref(fig:fi
 
 # Conclusions/Limitations
 
-Promising results were found in our Descriptive Analysis, significance analysis, sampling analysis, and ERGM analysis according to our research question of whether top annotation genre is a significant predictor of social network ties. We found that the Genius follower-following network is not very dense as the edge density was only $0.00156$. Though not as weak, there had been a similar trend with global transitivity as that metric sat at only $0.07633$, meaning only about $7.6\%$ of connected triples were closed. As for Nominal Genre Assortativity, we saw a very strong value of about $0.609$, indicating  annotators  tend to connect with annotators who share their top annotation Genre. This was useful to us as it addresses our aforementioned main research question. Degree assortativity, though, sat at about $-0.198$ meaning degree was disassortative. In other words, users who follow many accounts are typically followed by a small number of accounts, signifying that a "rich-get-richer" or a  preferential attachment model would not be suitable for this data. Instead, we fit multiple ERGM models on the data. The most informative model that had converged was the f2i model, which controlled for number of edges, a similarity term, a mutual dyads term, and an in-degree heterogeneity. We found notable results in this model as all terms had significant effects. Specifically, there was a strong negative effect between the chance of a network tie and the number of edges in the model, there was a moderate positive effect between the chance of a network tie and a term proportional to similarity by genre, which we had hypothesized in our main research question, there had been a strong positive effect between the chance of a network tie and a covariate outlining whether the node was in a mutual dyad. Finally, there is a strong negative effect between the chance of a network tie and a covariate representing in-degree heterogeneity. The Limitations we ran into within this analysis were that the original network was filtered down into only nodes that were considered annotators in the network, and those annotators that weren't connected to another annotator were dropped, possibly biasing the network. We also ran into convergence issues with more complex ERGM models and weren't able to control for a transitive closure statistic term or an out-degree heterogeneity term. There had also been issues with the network structure as the degree distribution was highly skewed to the right, leading to issues in visualization and possibly inference as the lack of density may lead to a loss of efficiency in the fitting of our ERGM models. Following from this, due to time constraints, we needed to impose controls on our ERGM models such as maximum iterations, sample size, number of burn-in iterations, and the interval length. For most of our models we had our maximum iterations set to 40 but had set them to 30 with our models that included the gwesp() term as they were usually stalling between 30 and 40 for hours on end. Due to these constraints, we do not have as many results as we expected to have at this point, which means a possible extension of this work could be the relaxation of these controls such that the gwesp() term is able to be estimated and we get a more informative interpretation of the relationship between transitive closure and the chance for a network tie. 
+Promising results were found in our Descriptive Analysis, significance analysis, sampling analysis, and ERGM analysis according to our research question of whether top annotation genre is a significant predictor of social network ties. We found that the Genius follower-following network is not very dense as the edge density was only $0.00156$. Though not as weak, there had been a similar trend with global transitivity as that metric sat at only $0.07633$, meaning only about $7.6\%$ of connected triples were closed. As for Nominal Genre Assortativity, we saw a weak positive value of about $0.061$, indicating  annotators  tend to connect with annotators who share their top annotation Genre. This was useful to us as it addresses our aforementioned main research question. Degree assortativity, though, sat at about $-0.198$ meaning degree was disassortative. In other words, users who follow many accounts are typically followed by a small number of accounts, signifying that a "rich-get-richer" or a  preferential attachment model would not be suitable for this data. Instead, we fit multiple ERGM models on the data. The most informative model that had converged was the f2i model, which controlled for number of edges, a similarity term, a mutual dyads term, and an in-degree heterogeneity. We found notable results in this model as all terms had significant effects. Specifically, there was a strong negative effect between the chance of a network tie and the number of edges in the model, there was a moderate positive effect between the chance of a network tie and a term proportional to similarity by genre, which we had hypothesized in our main research question, there had been a strong positive effect between the chance of a network tie and a covariate outlining whether the node was in a mutual dyad. Finally, there is a strong negative effect between the chance of a network tie and a covariate representing in-degree heterogeneity. The Limitations we ran into within this analysis were that the original network was filtered down into only nodes that were considered annotators in the network, and those annotators that weren't connected to another annotator were dropped, possibly biasing the network. We also ran into convergence issues with more complex ERGM models and weren't able to control for a transitive closure statistic term or an out-degree heterogeneity term. There had also been issues with the network structure as the degree distribution was highly skewed to the right, leading to issues in visualization and possibly inference as the lack of density may lead to a loss of efficiency in the fitting of our ERGM models. Following from this, due to time constraints, we needed to impose controls on our ERGM models such as maximum iterations, sample size, number of burn-in iterations, and the interval length. For most of our models we had our maximum iterations set to 40 but had set them to 30 with our models that included the gwesp() term as they were usually stalling between 30 and 40 for hours on end. Due to these constraints, we do not have as many results as we expected to have at this point, which means a possible extension of this work could be the relaxation of these controls such that the gwesp() term is able to be estimated and we get a more informative interpretation of the relationship between transitive closure and the chance for a network tie. 
 
 # References
 
