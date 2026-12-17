@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023) (preloaded format=pdflatex 2024.1.23)  14 DEC 2026 13:03
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023) (preloaded format=pdflatex 2024.1.23)  17 DEC 2026 09:06
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -312,11 +312,13 @@ Package graphics Info: Driver file: pdftex.def on input line 107.
 \Gin@req@width=\dimen183
 )
 \pandoc@box=\box63
+\cslhangindent=\skip64
+\csllabelwidth=\skip65
 (/usr/local/texlive/2023/texmf-dist/tex/latex/multirow/multirow.sty
 Package: multirow 2021/03/15 v2.8 Span multiple rows of a table
-\multirow@colwidth=\skip64
+\multirow@colwidth=\skip66
 \multirow@cntb=\count293
-\multirow@dima=\skip65
+\multirow@dima=\skip67
 \bigstrutjot=\dimen184
 ) (/usr/local/texlive/2023/texmf-dist/tex/latex/wrapfig/wrapfig.sty
 \wrapoverhang=\dimen185
@@ -335,7 +337,7 @@ Package: float 2001/11/08 v1.3d Float enhancements (AL)
 ) (/usr/local/texlive/2023/texmf-dist/tex/latex/colortbl/colortbl.sty
 Package: colortbl 2022/06/20 v1.0f Color table columns (DPC)
 \everycr=\toks33
-\minrowclearance=\skip66
+\minrowclearance=\skip68
 \rownum=\count296
 ) (/usr/local/texlive/2023/texmf-dist/tex/latex/pdflscape/pdflscape.sty
 Package: pdflscape 2022-10-27 v0.13 Display of landscape pages in PDF
@@ -374,11 +376,11 @@ Package: environ 2014/05/04 v0.3 A new way to define environments
 (/usr/local/texlive/2023/texmf-dist/tex/latex/trimspaces/trimspaces.sty
 Package: trimspaces 2009/09/17 v1.1 Trim spaces around a token list
 ))
-\TPTL@width=\skip67
+\TPTL@width=\skip69
 ) (/usr/local/texlive/2023/texmf-dist/tex/generic/ulem/ulem.sty
 \UL@box=\box68
 \UL@hyphenbox=\box69
-\UL@skip=\skip68
+\UL@skip=\skip70
 \UL@hook=\toks35
 \UL@height=\dimen192
 \UL@pe=\count298
@@ -502,15 +504,15 @@ Package: uniquecounter 2019/12/15 v1.4 Provide unlimited unique counter (HO)
 Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
 85.
 )
-\Hy@SectionHShift=\skip69
+\Hy@SectionHShift=\skip71
 ) (/usr/local/texlive/2023/texmf-dist/tex/latex/bookmark/bkm-pdftex.def
 File: bkm-pdftex.def 2020-11-06 v1.29 bookmark driver for pdfTeX (HO)
 \BKM@id=\count311
 )) (/usr/local/texlive/2023/texmf-dist/tex/latex/xurl/xurl.sty
 Package: xurl 2022/01/09 v 0.10 modify URL breaks
 )
-LaTeX Font Info:    Trying to load font information for T1+lmr on input line 13
-7.
+LaTeX Font Info:    Trying to load font information for T1+lmr on input line 17
+0.
 (/usr/local/texlive/2023/texmf-dist/tex/latex/lm/t1lmr.fd
 File: t1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 ) (/usr/local/texlive/2023/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
@@ -523,24 +525,24 @@ File: l3backend-pdftex.def 2023-01-16 L3 backend support: PDF output (pdfTeX)
 \openout1 = `Can-Shared-Genre-Explain-Who-Follows-Whom-on-Genius----A-Network-D
 ata-Report.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 137.
-LaTeX Font Info:    ... okay on input line 137.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 137.
-LaTeX Font Info:    ... okay on input line 137.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 137.
-LaTeX Font Info:    ... okay on input line 137.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 137.
-LaTeX Font Info:    ... okay on input line 137.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 137.
-LaTeX Font Info:    ... okay on input line 137.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 137.
-LaTeX Font Info:    ... okay on input line 137.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 137.
-LaTeX Font Info:    ... okay on input line 137.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 137.
-LaTeX Font Info:    ... okay on input line 137.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 137.
-LaTeX Font Info:    ... okay on input line 137.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 170.
+LaTeX Font Info:    ... okay on input line 170.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 170.
+LaTeX Font Info:    ... okay on input line 170.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 170.
+LaTeX Font Info:    ... okay on input line 170.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 170.
+LaTeX Font Info:    ... okay on input line 170.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 170.
+LaTeX Font Info:    ... okay on input line 170.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 170.
+LaTeX Font Info:    ... okay on input line 170.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 170.
+LaTeX Font Info:    ... okay on input line 170.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 170.
+LaTeX Font Info:    ... okay on input line 170.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 170.
+LaTeX Font Info:    ... okay on input line 170.
 (/usr/local/texlive/2023/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
 \scratchcounter=\count313
@@ -596,19 +598,19 @@ e
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-LaTeX Info: Redefining \microtypecontext on input line 137.
-Package microtype Info: Applying patch `item' on input line 137.
-Package microtype Info: Applying patch `toc' on input line 137.
-Package microtype Info: Applying patch `eqnum' on input line 137.
-Package microtype Info: Applying patch `footnote' on input line 137.
-Package microtype Info: Applying patch `verbatim' on input line 137.
+LaTeX Info: Redefining \microtypecontext on input line 170.
+Package microtype Info: Applying patch `item' on input line 170.
+Package microtype Info: Applying patch `toc' on input line 170.
+Package microtype Info: Applying patch `eqnum' on input line 170.
+Package microtype Info: Applying patch `footnote' on input line 170.
+Package microtype Info: Applying patch `verbatim' on input line 170.
 Package microtype Info: Generating PDF output.
 Package microtype Info: Character protrusion enabled (level 2).
 Package microtype Info: Using protrusion set `basicmath'.
 Package microtype Info: Automatic font expansion enabled (level 2),
 (microtype)             stretch: 20, shrink: 20, step: 1, non-selected.
 Package microtype Info: Using default expansion set `alltext-nott'.
-LaTeX Info: Redefining \showhyphens on input line 137.
+LaTeX Info: Redefining \showhyphens on input line 170.
 Package microtype Info: No adjustment of tracking.
 Package microtype Info: No adjustment of interword spacing.
 Package microtype Info: No adjustment of character kerning.
@@ -616,41 +618,41 @@ Package microtype Info: No adjustment of character kerning.
 File: mt-cmr.cfg 2013/05/19 v2.2 microtype config. file: Computer Modern Roman 
 (RS)
 )
-Package hyperref Info: Link coloring OFF on input line 137.
+Package hyperref Info: Link coloring OFF on input line 170.
 LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 1
-39.
+72.
 (/usr/local/texlive/2023/texmf-dist/tex/latex/lm/ot1lmr.fd
 File: ot1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OML+lmm on input line 1
-39.
+72.
 (/usr/local/texlive/2023/texmf-dist/tex/latex/lm/omllmm.fd
 File: omllmm.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OMS+lmsy on input line 
-139.
+172.
 (/usr/local/texlive/2023/texmf-dist/tex/latex/lm/omslmsy.fd
 File: omslmsy.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OMX+lmex on input line 
-139.
+172.
 (/usr/local/texlive/2023/texmf-dist/tex/latex/lm/omxlmex.fd
 File: omxlmex.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <12> on input line 139.
+(Font)              <12> on input line 172.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <8> on input line 139.
+(Font)              <8> on input line 172.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <6> on input line 139.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 139
+(Font)              <6> on input line 172.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 172
 .
 (/usr/local/texlive/2023/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 ) (/usr/local/texlive/2023/texmf-dist/tex/latex/microtype/mt-msa.cfg
 File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 139
+LaTeX Font Info:    Trying to load font information for U+msb on input line 172
 .
 (/usr/local/texlive/2023/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
@@ -659,146 +661,175 @@ File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 ) [1
 
 {/usr/local/texlive/2023/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/usr/loc
-al/texlive/2023/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc}]
+al/texlive/2023/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc}] [2]
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <9> on input line 152.
+(Font)              <9> on input line 209.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <5> on input line 152.
-[2{/usr/local/texlive/2023/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc}{/usr/lo
+(Font)              <5> on input line 209.
+<figures/fig_degree.png, id=25, 1806.75pt x 803.0pt>
+File: figures/fig_degree.png Graphic file (type png)
+<use figures/fig_degree.png>
+Package pdftex.def Info: figures/fig_degree.png  used on input line 221.
+(pdftex.def)             Requested size: 281.85587pt x 125.26015pt.
+[3{/usr/local/texlive/2023/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc}{/usr/lo
 cal/texlive/2023/texmf-dist/fonts/enc/dvips/lm/lm-rm.enc}{/usr/local/texlive/20
-23/texmf-dist/fonts/enc/dvips/lm/lm-mathsy.enc}]
-LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 1
-79.
+23/texmf-dist/fonts/enc/dvips/lm/lm-mathex.enc}{/usr/local/texlive/2023/texmf-d
+ist/fonts/enc/dvips/lm/lm-mathsy.enc}]
+<figures/fig_ego.png, id=40, 2409.0pt x 2409.0pt>
+File: figures/fig_ego.png Graphic file (type png)
+<use figures/fig_ego.png>
+Package pdftex.def Info: figures/fig_ego.png  used on input line 234.
+(pdftex.def)             Requested size: 281.85587pt x 281.82614pt.
+[4 <./figures/fig_degree.png> <./figures/fig_ego.png>]
+<figures/fig_subgraphs.png, id=50, 3011.25pt x 3212.0pt>
+File: figures/fig_subgraphs.png Graphic file (type png)
+<use figures/fig_subgraphs.png>
+Package pdftex.def Info: figures/fig_subgraphs.png  used on input line 245.
+(pdftex.def)             Requested size: 281.85587pt x 300.63416pt.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <10> on input line 256.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <7> on input line 256.
+[5 <./figures/fig_subgraphs.png>]
+LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 3
+01.
 (/usr/local/texlive/2023/texmf-dist/tex/latex/lm/ts1lmr.fd
 File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
-LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 1
-79.
+LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 3
+01.
 (/usr/local/texlive/2023/texmf-dist/tex/latex/lm/t1lmtt.fd
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
-)
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10> on input line 200.
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <7> on input line 200.
-
-Overfull \hbox (1.42557pt too wide) in paragraph at lines 200--215
+) [6]
+Overfull \hbox (1.42557pt too wide) in paragraph at lines 322--337
  [][] 
  []
 
-[3{/usr/local/texlive/2023/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc}] [4] [5] [
-6]
+[7{/usr/local/texlive/2023/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc}] [8] [9] [
+10] [11] [12]
 LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <9> not available
-(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 315.
+(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 463.
 
 LaTeX Font Warning: Font shape `T1/lmtt/bx/it' in size <9> not available
-(Font)              Font shape `T1/lmtt/b/sl' tried instead on input line 315.
+(Font)              Font shape `T1/lmtt/b/sl' tried instead on input line 463.
 
 
-Underfull \vbox (badness 3657) detected at line 571
+Underfull \vbox (badness 1072) detected at line 719
  []
 
-[7]
-Underfull \vbox (badness 10000) detected at line 571
- []
-
-
-Underfull \vbox (badness 10000) detected at line 571
- []
-
-[8]
-Underfull \vbox (badness 10000) detected at line 571
+[13]
+Underfull \vbox (badness 10000) detected at line 719
  []
 
 
-Underfull \vbox (badness 10000) detected at line 571
+Underfull \vbox (badness 10000) detected at line 719
  []
 
-[9]
-Underfull \vbox (badness 10000) detected at line 571
+[14]
+Underfull \vbox (badness 10000) detected at line 719
  []
 
 
-Underfull \vbox (badness 10000) detected at line 571
+Underfull \vbox (badness 10000) detected at line 719
  []
 
-[10]
-<figures/sensitivity.png, id=94, 2007.5pt x 1204.5pt>
+[15]
+Underfull \vbox (badness 10000) detected at line 719
+ []
+
+
+Underfull \vbox (badness 10000) detected at line 719
+ []
+
+[16]
+<figures/sensitivity.png, id=152, 2007.5pt x 1204.5pt>
 File: figures/sensitivity.png Graphic file (type png)
 <use figures/sensitivity.png>
-Package pdftex.def Info: figures/sensitivity.png  used on input line 575.
+Package pdftex.def Info: figures/sensitivity.png  used on input line 723.
 (pdftex.def)             Requested size: 469.75502pt x 281.84451pt.
-<figures/mcmc_f1.png, id=96, 722.7pt x 1011.78pt>
+<figures/mcmc_f1.png, id=153, 722.7pt x 1011.78pt>
 File: figures/mcmc_f1.png Graphic file (type png)
 <use figures/mcmc_f1.png>
-Package pdftex.def Info: figures/mcmc_f1.png  used on input line 584.
+Package pdftex.def Info: figures/mcmc_f1.png  used on input line 732.
 (pdftex.def)             Requested size: 446.26582pt x 624.78064pt.
-<figures/mcmc_f2i.png, id=97, 722.7pt x 1011.78pt>
+<figures/mcmc_f2i.png, id=154, 722.7pt x 1011.78pt>
 File: figures/mcmc_f2i.png Graphic file (type png)
 <use figures/mcmc_f2i.png>
-Package pdftex.def Info: figures/mcmc_f2i.png  used on input line 593.
+Package pdftex.def Info: figures/mcmc_f2i.png  used on input line 741.
 (pdftex.def)             Requested size: 446.26582pt x 624.78064pt.
-<figures/mcmc_f2o.png, id=98, 722.7pt x 1011.78pt>
+<figures/mcmc_f2o.png, id=155, 722.7pt x 1011.78pt>
 File: figures/mcmc_f2o.png Graphic file (type png)
 <use figures/mcmc_f2o.png>
-Package pdftex.def Info: figures/mcmc_f2o.png  used on input line 602.
+Package pdftex.def Info: figures/mcmc_f2o.png  used on input line 750.
 (pdftex.def)             Requested size: 446.26582pt x 624.78064pt.
-<figures/mcmc_f3reduced.png, id=99, 722.7pt x 1011.78pt>
+<figures/mcmc_f3reduced.png, id=156, 722.7pt x 1011.78pt>
 File: figures/mcmc_f3reduced.png Graphic file (type png)
 <use figures/mcmc_f3reduced.png>
-Package pdftex.def Info: figures/mcmc_f3reduced.png  used on input line 611.
+Package pdftex.def Info: figures/mcmc_f3reduced.png  used on input line 759.
 (pdftex.def)             Requested size: 446.26582pt x 624.78064pt.
-<figures/mcmc_f3full.png, id=100, 722.7pt x 2023.56pt>
+<figures/mcmc_f3full.png, id=157, 722.7pt x 2023.56pt>
 File: figures/mcmc_f3full.png Graphic file (type png)
 <use figures/mcmc_f3full.png>
-Package pdftex.def Info: figures/mcmc_f3full.png  used on input line 620.
+Package pdftex.def Info: figures/mcmc_f3full.png  used on input line 768.
 (pdftex.def)             Requested size: 446.26582pt x 1249.56131pt.
 
-LaTeX Warning: Float too large for page by 623.6313pt on input line 625.
+LaTeX Warning: Float too large for page by 623.6313pt on input line 773.
 
-<figures/gof_f1.png, id=101, 1445.4pt x 1156.32pt>
+<figures/gof_f1.png, id=158, 1445.4pt x 1156.32pt>
 File: figures/gof_f1.png Graphic file (type png)
 <use figures/gof_f1.png>
-Package pdftex.def Info: figures/gof_f1.png  used on input line 629.
+Package pdftex.def Info: figures/gof_f1.png  used on input line 777.
 (pdftex.def)             Requested size: 446.26582pt x 357.00868pt.
-<figures/gof_f2i.png, id=102, 1445.4pt x 1156.32pt>
+<figures/gof_f2i.png, id=159, 1445.4pt x 1156.32pt>
 File: figures/gof_f2i.png Graphic file (type png)
 <use figures/gof_f2i.png>
-Package pdftex.def Info: figures/gof_f2i.png  used on input line 638.
+Package pdftex.def Info: figures/gof_f2i.png  used on input line 786.
 (pdftex.def)             Requested size: 446.26582pt x 357.00868pt.
-[11 <./figures/sensitivity.png>] [12 <./figures/mcmc_f1.png>] [13 <./figures/mc
-mc_f2i.png>] [14 <./figures/mcmc_f2o.png>] [15 <./figures/mcmc_f3reduced.png>] 
-[16 <./figures/mcmc_f3full.png>] [17 <./figures/gof_f1.png>] [18 <./figures/gof
+<figures/fig_layouts.png, id=160, 3613.5pt x 1806.75pt>
+File: figures/fig_layouts.png Graphic file (type png)
+<use figures/fig_layouts.png>
+Package pdftex.def Info: figures/fig_layouts.png  used on input line 795.
+(pdftex.def)             Requested size: 399.29463pt x 199.6253pt.
+[17 <./figures/sensitivity.png>] [18 <./figures/mcmc_f1.png>] [19 <./figures/mc
+mc_f2i.png>] [20 <./figures/mcmc_f2o.png>] [21 <./figures/mcmc_f3reduced.png>] 
+[22 <./figures/mcmc_f3full.png>] [23 <./figures/gof_f1.png>] [24 <./figures/gof
 _f2i.png>]
+<figures/fig_comm.png, id=204, 2710.125pt x 1806.75pt>
+File: figures/fig_comm.png Graphic file (type png)
+<use figures/fig_comm.png>
+Package pdftex.def Info: figures/fig_comm.png  used on input line 804.
+(pdftex.def)             Requested size: 399.29463pt x 266.17627pt.
+[25 <./figures/fig_layouts.png> <./figures/fig_comm.png>]
 (./Can-Shared-Genre-Explain-Who-Follows-Whom-on-Genius----A-Network-Data-Report
 .aux) ) 
 Here is how much of TeX's memory you used:
- 15624 strings out of 476025
- 252167 string characters out of 5790017
+ 15782 strings out of 476025
+ 254813 string characters out of 5790017
  1879388 words of memory out of 5000000
- 35550 multiletter control sequences out of 15000+600000
- 574062 words of font info for 163 fonts, out of 8000000 for 9000
+ 35647 multiletter control sequences out of 15000+600000
+ 579581 words of font info for 177 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 77i,9n,81p,1238b,490s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 77i,9n,81p,3610b,548s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2023/texmf-dist/fonts/type1/public/lm/lmbx12.pfb></u
 sr/local/texlive/2023/texmf-dist/fonts/type1/public/lm/lmbx9.pfb></usr/local/te
-xlive/2023/texmf-dist/fonts/type1/public/lm/lmmi6.pfb></usr/local/texlive/2023/
-texmf-dist/fonts/type1/public/lm/lmmi9.pfb></usr/local/texlive/2023/texmf-dist/
-fonts/type1/public/lm/lmr10.pfb></usr/local/texlive/2023/texmf-dist/fonts/type1
-/public/lm/lmr12.pfb></usr/local/texlive/2023/texmf-dist/fonts/type1/public/lm/
-lmr17.pfb></usr/local/texlive/2023/texmf-dist/fonts/type1/public/lm/lmr6.pfb></
-usr/local/texlive/2023/texmf-dist/fonts/type1/public/lm/lmr9.pfb></usr/local/te
-xlive/2023/texmf-dist/fonts/type1/public/lm/lmsy6.pfb></usr/local/texlive/2023/
-texmf-dist/fonts/type1/public/lm/lmsy9.pfb></usr/local/texlive/2023/texmf-dist/
-fonts/type1/public/lm/lmtk10.pfb></usr/local/texlive/2023/texmf-dist/fonts/type
-1/public/lm/lmtko10.pfb></usr/local/texlive/2023/texmf-dist/fonts/type1/public/
-lm/lmtt9.pfb></usr/local/texlive/2023/texmf-dist/fonts/type1/public/lm/lmtti10.
-pfb>
+xlive/2023/texmf-dist/fonts/type1/public/lm/lmex10.pfb></usr/local/texlive/2023
+/texmf-dist/fonts/type1/public/lm/lmmi6.pfb></usr/local/texlive/2023/texmf-dist
+/fonts/type1/public/lm/lmmi9.pfb></usr/local/texlive/2023/texmf-dist/fonts/type
+1/public/lm/lmr10.pfb></usr/local/texlive/2023/texmf-dist/fonts/type1/public/lm
+/lmr12.pfb></usr/local/texlive/2023/texmf-dist/fonts/type1/public/lm/lmr17.pfb>
+</usr/local/texlive/2023/texmf-dist/fonts/type1/public/lm/lmr6.pfb></usr/local/
+texlive/2023/texmf-dist/fonts/type1/public/lm/lmr9.pfb></usr/local/texlive/2023
+/texmf-dist/fonts/type1/public/lm/lmri9.pfb></usr/local/texlive/2023/texmf-dist
+/fonts/type1/public/lm/lmsy6.pfb></usr/local/texlive/2023/texmf-dist/fonts/type
+1/public/lm/lmsy9.pfb></usr/local/texlive/2023/texmf-dist/fonts/type1/public/lm
+/lmtk10.pfb></usr/local/texlive/2023/texmf-dist/fonts/type1/public/lm/lmtko10.p
+fb></usr/local/texlive/2023/texmf-dist/fonts/type1/public/lm/lmtt9.pfb></usr/lo
+cal/texlive/2023/texmf-dist/fonts/type1/public/lm/lmtti10.pfb>
 Output written on Can-Shared-Genre-Explain-Who-Follows-Whom-on-Genius----A-Netw
-ork-Data-Report.pdf (18 pages, 3187394 bytes).
+ork-Data-Report.pdf (25 pages, 8558574 bytes).
 PDF statistics:
- 270 PDF objects out of 1000 (max. 8388607)
- 200 compressed objects within 2 object streams
- 44 named destinations out of 1000 (max. 500000)
- 32913 words of extra memory for PDF output out of 35830 (max. 10000000)
+ 376 PDF objects out of 1000 (max. 8388607)
+ 284 compressed objects within 3 object streams
+ 72 named destinations out of 1000 (max. 500000)
+ 35050 words of extra memory for PDF output out of 35830 (max. 10000000)
 
