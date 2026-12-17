@@ -20,4 +20,3 @@ gitignore*.html
 .Rapp.history
 *.pdf
 *_cache/
-*.rds
